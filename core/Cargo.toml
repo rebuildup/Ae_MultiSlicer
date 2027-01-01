@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["render-core", "render-ffi"]
+
+# Quality gates (mise run test:core / .github/workflows/core.yml):
+#   cargo fmt --check && cargo clippy --all-targets -- -D warnings &&
+#   cargo test --workspace && cargo test --workspace --release
