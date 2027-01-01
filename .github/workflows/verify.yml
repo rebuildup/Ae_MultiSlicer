@@ -88,7 +88,10 @@ jobs:
     # extract and byte-compares against the committed verify/golden.
     runs-on: ubuntu-latest
     steps:
+      # Full history: ref/extract_kernel.sh reads the baseline blob.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: ref/extract_kernel.sh
       - run: make -C ref check
       - name: Install Rust stable
