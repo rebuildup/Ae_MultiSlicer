@@ -25,6 +25,15 @@ targets:
     platform: macOS
     productName: MultiSlicer
     product: MultiSlicer.plugin
+    # Issue #6: the Rust render core is built before the C++ sources and
+    # linked as a static library. Reviewed, not compile-verified in this
+    # environment (no macOS host / AE SDK). See docs/build-rust-core.md.
+    preBuildScripts:
+      - name: Rust render core
+        script: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          ./scripts/build-rust-core.sh
     sources:
       - path: MultiSlicer.cpp
       - path: MultiSlicer_Strings.cpp
@@ -73,6 +82,11 @@ targets:
           - "$(AE_SDK_ROOT)/Examples/Headers"
           - "$(AE_SDK_ROOT)/Examples/Util"
           - "$(AE_SDK_ROOT)/Examples/Resources"
+        # Rust staticlib (universal arm64 + x86_64, built by the
+        # pre-build phase; see scripts/build-rust-core.sh)
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "$(SRCROOT)/core/target/universal/release/librender_ffi.a"
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         CODE_SIGNING_REQUIRED: YES

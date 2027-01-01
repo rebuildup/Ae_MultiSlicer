@@ -1,0 +1,16 @@
+[package]
+name = "render-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI boundary of the MultiSlicer render core (no unwinding, no aborts)"
+license = "MIT"
+publish = false
+
+[lib]
+# staticlib/cdylib are the host-linking outputs (SUPERVISION §5.1); rlib is
+# added so `cargo test` can link the crate into the test harness without
+# changing the exported C ABI.
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+render-core = { path = "../render-core" }
