@@ -109,9 +109,20 @@ const env = {
   })(),
 };
 
+// peak-memory measurements (render-core examples/peak_memory.rs)
+let peak_memory = null;
+if (existsSync(".tmp/peak-memory.json")) {
+  peak_memory = readFileSync(".tmp/peak-memory.json", "utf8")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0)
+    .map((l) => JSON.parse(l));
+}
+
 const report = {
   collected_at: new Date().toISOString(),
   environment: env,
+  peak_memory,
   command: "cd core && cargo bench -p render-core --features bench-ref",
   ref_build: "cc crate, -O2 -fwrapv -ffp-contract=off (ref/shim.cpp, verbatim legacy kernel)",
   criterion_defaults: "warmup 3s, measurement 5s, sample_size 30 (frame group)",

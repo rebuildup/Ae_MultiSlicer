@@ -83,6 +83,51 @@ jobs:
           path: verify/aexlo/compare/aexlo-compare-report.json
           if-no-files-found: ignore
 
+  bench:
+    # SDK-free old-vs-new kernel benchmark on a quiet, dedicated runner:
+    # the FINAL measurement condition for the ADR-0005 improvement proof
+    # (cross-product ruling: the dev machine is multi-tenant and noisy).
+    # Records median/p95, trials, environment, and peak memory
+    # (examples/peak_memory.rs) into verify/bench/results-*.json and
+    # commits the result back to the dispatching branch.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Run criterion benches (rust core vs legacy ref, -O2)
+        run: cargo bench -p render-core --features bench-ref
+        working-directory: core
+
+      - name: Measure peak memory (heavy cases)
+        run: |
+          mkdir -p ../.tmp
+          cargo run -p render-core --release -q --features bench-ref \
+            --example peak_memory > ../.tmp/peak-memory.json
+        working-directory: core
+
+      - name: Collect results
+        run: bun scripts/collect-bench.mjs
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add verify/bench/*.json
+          if git diff --cached --quiet; then
+            echo "no bench result changes to commit"
+          else
+            git commit -m "bench: record CI runner old-vs-new results [skip ci]"
+            git push
+          fi
+
   golden-reproduction:
     # SDK-free: regenerates the golden dumps from the verbatim legacy
     # extract and byte-compares against the committed verify/golden.

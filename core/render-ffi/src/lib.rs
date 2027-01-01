@@ -115,15 +115,14 @@ fn validate_buffer(buf: &AcBuffer, who: &str) -> Result<BufferSliceInfo, AcStatu
         return Err(AcStatus::Overflow);
     }
     // Alignment: at least 2-byte for depth16, 4-byte for depth32.
-    // (Common skeleton idiom; the lint is allowed to keep the skeleton
-    // text identical across products — SUPERVISION.md §5.2/§5.3.)
+    // (Updated common skeleton idiom — cross-product ruling: the skeleton
+    // template now uses is_multiple_of.)
     let need_align = match buf.depth {
         AC_DEPTH_8 => 1,
         AC_DEPTH_16 => 2,
         _ => 4,
     };
-    #[allow(clippy::manual_is_multiple_of)]
-    if (buf.ptr as usize) % need_align != 0 {
+    if !(buf.ptr as usize).is_multiple_of(need_align) {
         return Err(AcStatus::Misaligned);
     }
     let _ = who;

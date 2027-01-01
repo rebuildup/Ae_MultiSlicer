@@ -25,3 +25,7 @@ sha2 = "0.10"
 [[bench]]
 name = "kernel"
 harness = false
+
+[[example]]
+name = "peak_memory"
+required-features = ["bench-ref"]

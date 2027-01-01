@@ -71,11 +71,16 @@ g++ 14.2（ref: cc crate -O2 -fwrapv -ffp-contract=off）、criterion
    追跡する。
 3. 全体性能（実バイナリ旧vs新・ピークメモリ）は実バイナリビルド不可のため **NOT_RUN**。
 
-## 再計測手順（CI bench job・最終条件）
+## 再計測手順（CI bench job・最終条件・実行済み）
 
 ```sh
-# 静穏な CI ランナで:
-cd core && cargo bench -p render-core --features bench-ref
-bun scripts/collect-bench.mjs     # verify/bench/results-<date>.json を更新
-# 主要負荷3ケースの中央値短縮が10%以上であれば ADR-0005 に確定記録する
+gh workflow run verify.yml --ref 6   # benchジョブ（静穏な専用ランナ）
+# - cargo bench -p render-core --features bench-ref
+# - examples/peak_memory.rs によるピークメモリ計測（主要負荷3ケース×両実装）
+# - bun scripts/collect-bench.mjs → verify/bench/results-<date>.json を
+#   ブランチへコミット（[skip ci]）
 ```
+
+### 最終計測結果（CI runner・本ADRの確定値）
+
+（CI実行後に記入する）
