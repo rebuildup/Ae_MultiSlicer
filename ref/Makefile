@@ -30,8 +30,8 @@ golden: $(HARNESS)
 
 check: $(HARNESS)
 	$(MAKE) golden GOLDEN_DIR=../.tmp/golden-check
-	@echo "byte-comparing regenerated golden against $(GOLDEN_DIR)"
-	diff -r "$(GOLDEN_DIR)" ../.tmp/golden-check
+	@echo "byte-comparing regenerated golden against $(GOLDEN_DIR) (comparison-report.json is a Rust-test artifact, excluded)"
+	diff -r -x comparison-report.json "$(GOLDEN_DIR)" ../.tmp/golden-check
 	@echo "OK: verify/golden reproduces bit-for-bit"
 
 clean:
