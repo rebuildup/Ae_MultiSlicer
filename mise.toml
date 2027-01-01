@@ -33,14 +33,14 @@ run = "bunx skills update -p -y"
 # exits with a notice instead of failing, so CI/bootstrap can run unchanged.
 # ---------------------------------------------------------------------------
 
-[tasks.test:core]
-description = "Run SDK-free Rust core tests (fmt/clippy/test) once core/ lands"
+[tasks."test:core"]
+description = "Run SDK-free Rust core tests (fmt/clippy/test/release-test) once core/ lands"
 run = """
 if [ ! -f core/Cargo.toml ]; then
   echo "core/ workspace not present yet (added by the Issue #6 PR); nothing to run."
   exit 0
 fi
-cd core && cargo fmt --check && cargo clippy -- -D warnings && cargo test --workspace
+cd core && cargo fmt --check && cargo clippy -- -D warnings && cargo test --workspace && cargo test --workspace --release
 """
 
 # ---------------------------------------------------------------------------
