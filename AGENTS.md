@@ -9,7 +9,7 @@
 ## 正本（source of truth）
 
 - 正本は GitHub。released state = 既定ブランチ `master`。
-- active release branch: `release-1-1-0`（PiPL `AE_Effect_Version 524289 = 1.0.0`・ヘッダ `MAJOR 1 / MINOR 0 / BUG 0` を受けて次 minor 1.1.0 を targeting。根拠: docs/adr/0001）。
+- active release branch: `release-1-1-0`（PiPL `AE_Effect_Version 557057 = 1.1.0`・ヘッダ `MAJOR 1 / MINOR 1 / BUG 0`（1.1.0 develop build 1）。旧1.0.0（524289）からの次minor 1.1.0 を targeting。根拠: docs/adr/0001）。
 - 作業は Issue / PR で追跡。ticket branch は Issue 番号のみ（例: `1`, `4`, `6`）。ticket PR の向き先は release ブランチ。
 
 ## bootstrap

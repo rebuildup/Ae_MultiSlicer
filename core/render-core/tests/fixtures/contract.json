@@ -5,7 +5,7 @@
     "match_name": "361do MultiSlicer",
     "entry_point": "EffectMain",
     "support_url": "https://github.com/rebuildup/Ae_MultiSlicer",
-    "ae_effect_version": 524289,
+    "ae_effect_version": 557057,
     "global_out_flags": "0x06000602",
     "global_out_flags_2": "0x08000000",
     "code_win64_x86": "EffectMain",
@@ -20,7 +20,7 @@
   },
   "version": {
     "major": 1,
-    "minor": 0,
+    "minor": 1,
     "bug": 0,
     "stage": "PF_Stage_DEVELOP",
     "build": 1

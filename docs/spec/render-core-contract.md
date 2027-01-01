@@ -16,11 +16,11 @@
 | Match Name | `361do MultiSlicer` | MultiSlicerPiPL.r AE_Effect_Match_Name / 同第3引数 |
 | Entry point | `EffectMain`（Win64X86 / MacIntel64 / MacARM64） | MultiSlicerPiPL.r Code* |
 | Support URL | `https://github.com/rebuildup/Ae_MultiSlicer` | MultiSlicerPiPL.r / 同第7引数 |
-| AE_Effect_Version | `524289`（1.0.0） | MultiSlicerPiPL.r |
+| AE_Effect_Version | `557057`（1.1.0） | MultiSlicerPiPL.r |
 | Global OutFlags | `0x06000602` = WIDE_TIME_INPUT \| I_EXPAND_BUFFER \| PIX_INDEPENDENT \| DEEP_COLOR_AWARE \| SEND_UPDATE_PARAMS_UI | MultiSlicerPiPL.r（GlobalSetup と一致確認済） |
 | Global OutFlags2 | `0x08000000` = SUPPORTS_THREADED_RENDERING（MFR対応） | MultiSlicerPiPL.r / GlobalSetup |
 | PiPL Version | 2, 0 / AE_Effect_Spec_Version = PF_PLUG_IN_VERSION, PF_PLUG_IN_SUBVERS | MultiSlicerPiPL.r |
-| プラグイン版 | MAJOR 1 / MINOR 0 / BUG 0 / STAGE DEVELOP / BUILD 1 | MultiSlicer.h |
+| プラグイン版 | MAJOR 1 / MINOR 1 / BUG 0 / STAGE DEVELOP / BUILD 1 | MultiSlicer.h |
 
 ## 2. パラメータ契約（ParamsSetup 登録順・型・範囲・既定値・disk ID）
 
