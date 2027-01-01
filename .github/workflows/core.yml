@@ -59,6 +59,17 @@ jobs:
         working-directory: core
         run: cargo test --workspace --release
 
+      # Cross-target check (supervision ruling 2027-01-01, mirrored from
+      # Ae_Stretch 071366b): no x86-only code may leak into the mac-arm64
+      # product target. Compile-only (SDK-free); catches E0433-style cfg
+      # leaks across the workspace.
+      - name: cargo check (aarch64 cross-target)
+        if: steps.core.outputs.present == 'true'
+        run: |
+          rustup target add aarch64-unknown-linux-gnu
+          cargo check --workspace --target aarch64-unknown-linux-gnu
+        working-directory: core
+
       # Issue #6 additions: the committed golden dumps must reproduce
       # bit-for-bit from the verbatim legacy extract (ref harness, -O2), and
       # the extracts must match the baseline commit.
