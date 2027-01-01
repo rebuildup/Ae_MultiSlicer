@@ -50,12 +50,13 @@
 - **ホスト経路の深度は 8bpp と 16bpp のみ**（`PF_OutFlag_DEEP_COLOR_AWARE` のみで
   `PF_OutFlag2_FLOAT_COLOR_AWARE` なし。AE は 32bpc プロジェクトでも 8/16bpp world を渡す）。
   旧実装の判定: `PF_WORLD_IS_DEEP(inputP)` → 16bpp（`Iterate16Suite1`）, 否か → 8bpp（`Iterate8Suite1`）。
-- 深度仕様（FFI共通）: 8 = BGRA u8x4・16 = BGRA u16x4（AE 0..32768 スケール）・32 = BGRA f32x4、
-  いずれも **premultiplied**。
-- ピクセル・メモリ配置は **AE SDK の `PF_Pixel` / `PF_Pixel16` / `PF_PixelFloat` 構造体の
-  フィールド順（alpha, red, green, blue）** と同一（バイト0 = alpha）。
-  監督共通契約の "BGRA u8x4" 表記は、ピクセルをリトルエンド u32 で読んだ際の
-  hex 表記（0xBBGGRRAA）を指すものと解釈する（§8.3 参照）。
+- 深度仕様（FFI共通）: 8 = 論理4ch premultiplied u8・16 = 論理4ch premultiplied u16
+  （AE 0..32768 スケール）・32 = 論理4ch premultiplied f32。
+- **物理メモリ順は AE ネイティブ（swizzle禁止・bit互換）**: `PF_Pixel` /
+  `PF_Pixel16` / `PF_PixelFloat` 構造体のフィールド順 = **alpha, red, green, blue**
+  （バイト0 = alpha）。ホストは AE バッファポインタをそのまま渡す。
+  （横断裁定: SUPERVISION初版の "BGRA" 表記は廃止。深度指定は論理4chのみを規定し、
+  物理順は各ホストの AE ネイティブ順に従う。）
 - **32bpp は本プラグインの旧実装に存在しない経路**である。共通C ABI（§5）との整合のため
   Rust core・ref harness 拡張インスタンスで実装・試験するが、ホスト層から呼ばれない
   （今後 float 対応する場合は PiPL out_flags 変更 = 破壊的変更となり別Issue）。
@@ -223,9 +224,19 @@ Linux x86_64 で Rust `f32::sin/cos/floor` と C `sinf/cosf/floorf` の bit一�
   AE 偤は `PF_OutFlag_I_EXPAND_BUFFER` により出力バッファ確保・origin 設定を行う。
 - stride 余白（`row_bytes > width * pixel_size`）はカーネルが書き換えない（試験で担保）。
 
-### 8.3 ピクセル表記について
+### 8.3 チャネル順とビット互換（横断裁定を受けて確定）
 
-共通契約の "BGRA" 表記はリトルエンド u32/hex 表記（`0xBBGGRRAA`）を指すものと解釈する。
-バイト列としては本製品は **AE SDK 構造体フィールド順（alpha, red, green, blue）**
-をそのまま用いる。他製品がバイト順 B,G,R,A を採用した場合、raw dump の比較互換に
-影響するため、この解釈は横断監督への確認事項として PR に明記する。
+- 深度のチャネル指定は **論理4ch premultiplied**。物理メモリ順は **AE ネイティブ**
+  （`PF_Pixel` 系のフィールド順 alpha, red, green, blue）。swizzle禁止・bit互換。
+  （SUPERVISION初版の "BGRA" 表記は廃止済み。本実装は当初から AE ネイティブ順で
+  あるため仕様・実装ともに変更なし。）
+
+### 8.4 浮動小数契約（FMA縮約）
+
+- ref harness のビルドは **`-ffp-contract=off` 固定**。非縮約の演算列を参照契約とする
+  （GCC既定の縮約挙動はプラットフォーム/版で異なり、旧カーネル自身の32bpp出力が
+  FMA縮約で変化することが横断実証済み）。
+- したがって **プラットフォーム横断のbit一致は旧実装の性質として保証外** である。
+  保証対象は「同一機・同一ビルド設定の旧実装 vs Rust core」のbit一致（golden）および
+  「同一プラットフォームlibm下での旧バイナリ vs 新バイナリ」（aexlo比較）。
+  本PRのLinux環境での全深度byte一致はこの前提の下の証跡である。

@@ -8,11 +8,12 @@
  * header, so a signature drift between the host and the Rust core is a
  * compile error instead of a silent mismatch.
  *
- * Buffer pixel layout equals the AE SDK PF_Pixel / PF_Pixel16 /
- * PF_PixelFloat struct field order (alpha, red, green, blue); as a
- * little-endian u32 this reads 0xBBGGRRAA ("BGRA" in the supervision's u32
- * notation). Premultiplied alpha in all depths. 16bpc channels use the AE
- * 0..32768 scale.
+ * Buffer pixel layout is AE-native and swizzle-free: the physical memory
+ * order equals the AE SDK PF_Pixel / PF_Pixel16 / PF_PixelFloat struct
+ * field order (alpha, red, green, blue). The depth codes name logical
+ * premultiplied 4-channel data; the host passes the AE buffer pointer as
+ *-is. 16bpc channels use the AE 0..32768 scale. (Cross-product ruling on
+ * channel order: AE-native order, no swizzle, bit-compatible.)
  *
  * See docs/spec/render-core-contract.md for the full contract.
  */
