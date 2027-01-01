@@ -52,3 +52,19 @@ skill-selection の判断で追加する）:
 | secrets-management / security-audit / security-maintenance | SDK・資格情報をコミットしない規約はSUPERVISION.mdとADR-0003で担保。定常運用する秘密資産は本repoに存在しない |
 | supervisor-boundary | 監督役は本開発の外（横断監督セッション）にいるため、repo内routing対象外 |
 | worktree-workflow | ticket branch（Issue番号）運用で足りており、worktree並列作業の要求が無い |
+
+## 旧lockから除去した12件（列挙）
+
+旧 project-init 0.3.0 lock（19 entry・ref固定なし）のうち、移行で lock から
+除去したのは次の12件（残る旧7件は aude-skills / writing-skills 出典で pin し直した）:
+
+`agent-delivery-estimation`, `design-refinement`, `herdr-runtime`,
+`interaction-discipline`, `linear-release-control`, `parallel-orchestration`,
+`policy-evaluation`, `sandbox-runtime`, `secrets-management`,
+`security-audit`, `security-maintenance`, `worktree-workflow`。
+
+- 前述の見送り表のとおり、`linear-release-control` 以外の11件は
+  v0.21.0 カタログに存在するが本リポジトリでは導入しない。
+- `linear-release-control` は **v0.21.0 カタログに存在しない**
+  （commit `1f0a4c5` の `skills/` に同名ディレクトリなし）。
+  旧カタログ由来のため採用候補にならず、見送り表にも掲載しない。

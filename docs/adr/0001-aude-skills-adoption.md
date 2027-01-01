@@ -40,7 +40,18 @@
 - `mise.toml`: `skills-bootstrap`（frozen install）/ `skills-update` /
   `skills-list` を整備。更新は skill-selection の判断を経て pin を更新する。
 - 旧 project-init エントリ（ref固定なし12件）は lock から除去した。
+  除去した12件（旧lock 19 entry のうち非採用）:
+  `agent-delivery-estimation`, `design-refinement`, `herdr-runtime`,
+  `interaction-discipline`, `linear-release-control`,
+  `parallel-orchestration`, `policy-evaluation`, `sandbox-runtime`,
+  `secrets-management`, `security-audit`, `security-maintenance`,
+  `worktree-workflow`。
+  うち11件は v0.21.0 カタログにも存在するが選定対象外（ADR-0002 の見送り表参照）。
+  `linear-release-control` は **v0.21.0 カタログに存在しない**
+  （`skills/` 配下に同名ディレクトリなしを commit `1f0a4c5` で確認済み）。
   旧版の選定は `release-0-3-0` 時点のものとして PR #2 の履歴に残る。
+- `docs/spec/render-core-contract.md` は Issue #4/#6（コアPR）で作成する
+  （AMS は Issue #6）。基盤PRでは作成しない。
 - 外部依存として `rebuildup/writing-skills` の `writing-discipline`
   （commit pin 付き）を追加導入する。
 
