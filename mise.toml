@@ -1,18 +1,90 @@
 # Project-local auxiliary tooling.
-# Bun is pinned here for Agent Skills CLI usage. Native/application toolchain
-# ownership remains with the repository's existing package/toolchain files.
+# Bun is pinned for the Agent Skills CLI (aude-skills v0.21.0, see
+# docs/adr/0001-aude-skills-adoption.md). Native/application toolchain
+# ownership remains with the repository's existing build/project files.
 
 [tools]
-bun = "1.4.2"
+bun = "1.4.5"
+xcodegen = "2.46.0"
 
-[tasks.skills-list]
-description = "List Agent Skills available from rebuildup/project-init"
-run = "bunx skills add rebuildup/project-init --list"
+[env]
+AE_PLUGIN_NAME = "MultiSlicer"
+AE_PLUGIN_KIND = "effect"
+
+# ---------------------------------------------------------------------------
+# Agent Skills lifecycle (skills-lock.json is the source of truth)
+# ---------------------------------------------------------------------------
 
 [tasks.skills-bootstrap]
-description = "Install project-init Skills for Claude Code and universal .agents/skills consumers"
-run = "bunx skills add rebuildup/project-init --skill '*' --agent claude-code --agent codex -y"
+description = "Restore pinned Agent Skills from skills-lock.json (frozen)"
+run = "bunx skills install --frozen-lockfile"
+
+[tasks.skills-list]
+description = "List Agent Skills available from rebuildup/aude-skills"
+run = "bunx skills add rebuildup/aude-skills --list"
 
 [tasks.skills-update]
-description = "Update tracked project-local Agent Skills non-interactively"
+description = "Update tracked project-local Agent Skills (requires skill-selection review; keep the pin)"
 run = "bunx skills update -p -y"
+
+# ---------------------------------------------------------------------------
+# Rust core verification (SDK-free)
+# NOTE: core/ workspace is added by a later PR (Issue #6). Until then this task
+# exits with a notice instead of failing, so CI/bootstrap can run unchanged.
+# ---------------------------------------------------------------------------
+
+[tasks.test:core]
+description = "Run SDK-free Rust core tests (fmt/clippy/test) once core/ lands"
+run = """
+if [ ! -f core/Cargo.toml ]; then
+  echo "core/ workspace not present yet (added by the Issue #6 PR); nothing to run."
+  exit 0
+fi
+cd core && cargo fmt --check && cargo clippy -- -D warnings && cargo test --workspace
+"""
+
+# ---------------------------------------------------------------------------
+# macOS build/verify driver (scripts/ae-macos.sh; requires local AE SDK 25.6)
+# ---------------------------------------------------------------------------
+
+[tasks.sdk-path]
+description = "Print the resolved Adobe After Effects SDK path"
+run = "bash scripts/ae-macos.sh sdk-path"
+
+[tasks.info]
+description = "Print the plug-in identity declared in the PiPL (name, match name, entry point)"
+run = "bash scripts/ae-macos.sh info"
+
+[tasks.generate]
+run = "bash scripts/ae-macos.sh generate"
+
+[tasks.build]
+run = "bash scripts/ae-macos.sh build Debug"
+
+[tasks.build-release]
+run = "bash scripts/ae-macos.sh build Release"
+
+[tasks.verify]
+run = "bash scripts/ae-macos.sh verify Debug"
+
+[tasks.verify-release]
+run = "bash scripts/ae-macos.sh verify Release"
+
+[tasks.install]
+run = "bash scripts/ae-macos.sh install Debug"
+
+[tasks.install-release]
+run = "bash scripts/ae-macos.sh install Release"
+
+[tasks.uninstall]
+run = "bash scripts/ae-macos.sh uninstall"
+
+[tasks.ae-reveal]
+run = "bash scripts/ae-macos.sh reveal"
+
+[tasks.clean]
+run = "bash scripts/ae-macos.sh clean"
+
+[tasks.check]
+description = "Build and verify locally without installing in After Effects"
+run = ["bash scripts/ae-macos.sh build Debug", "bash scripts/ae-macos.sh verify Debug"]

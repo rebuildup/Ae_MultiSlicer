@@ -1,17 +1,49 @@
-# AGENTS.md — Ae_MultiSlicer project dispatcher
+# AGENTS.md — Ae_MultiSlicer プロジェクト dispatcher
 
-Ae_MultiSlicer is an After Effects SDK project. The repository is intended to be cloned into the AeSDK 2025 Examples Template location described in `README.md`.
+## プロジェクトの目的と境界
 
-## Governance
+- Ae_MultiSlicer は After Effects effect plugin（`361do MultiSlicer`）。対象: Windows + macOS、AE SDK **25.6**。
+- 描画コアの Rust 移行・最適化の仕様は Issue #6（別PR）で扱う。基盤PRは product/runtime 挙動を変更しない。
+- 旧AEP互換（match name `361do MultiSlicer`、パラメータ ID、disk ID、PiPL登録名、既定値）を一切変更しない。
 
-- Top-level contract: [`constitution/CONSTITUTION.md`](constitution/CONSTITUTION.md)
-- Current Operating Model: [`organization/profiles/release-driven-solo.md`](organization/profiles/release-driven-solo.md)
-- Current repository facts: `README.md`, build/project files, source code, and accepted ADRs when added.
+## 正本（source of truth）
 
-## Working rules
+- 正本は GitHub。released state = 既定ブランチ `master`。
+- active release branch: `release-1-1-0`（PiPL `AE_Effect_Version 524289 = 1.0.0`・ヘッダ `MAJOR 1 / MINOR 0 / BUG 0` を受けて次 minor 1.1.0 を targeting。根拠: docs/adr/0001）。
+- 作業は Issue / PR で追跡。ticket branch は Issue 番号のみ（例: `1`, `4`, `6`）。ticket PR の向き先は release ブランチ。
 
-- Do not invent build, packaging, host-version, or SDK assumptions that are not evidenced by repository files or current official Adobe SDK documentation.
-- Keep SDK/host-specific verification separate from source-only checks and bind evidence to the tested candidate.
-- Preserve user changes and generated/vendor SDK content boundaries; do not treat the surrounding AeSDK checkout as repository-owned mutable state.
-- Use GitHub Issues for durable work/dependencies and Pull Requests for review/integration state.
-- Introduce architecture or toolchain decisions through durable project documentation rather than conversation-only state.
+## bootstrap
+
+```sh
+mise install
+mise run skills-bootstrap   # bunx skills install --frozen-lockfile（skills-lock.json から復元）
+mise run test:core           # Rust core 試験（core/ は後続PRで追加される雛形）
+```
+
+## 作業開始の流れ
+
+1. Issue 番号の branch を作る → 2. meaningful commit（英語・`<prefix>: <title>`）→ 3. push → 4. PR（本文は日本語・証跡必須）。
+
+## 実機・GUI 検証の境界
+
+- 実 AE 検証は `verify/ae-a8n/` 経由（ido-bata/ae-a8n）のみ認定。未認定経路・fallback 禁止。
+- ホスト外比較は `verify/aexlo/`（potistudio/aexlo。CI win/mac のみで稼働）。
+- 本環境（Linux・AE/macOS/Windows ホスト無し）で実行不能な検証は **NOT_RUN** として明示し、成功扱いしない。
+- CI の SDK 取得は secret `AE_SDK_DOWNLOAD_TOKEN` が無効化されているため失敗する。SDK 25.6 整合で CI を保ち、入手失敗と compile 失敗を分離して記録する。
+
+## Skill routing（能力ごとの担当表）
+
+| Skill | 使う場面 | 手動起動 path |
+| --- | --- | --- |
+| skill-selection | aude-skills の版確認・選定・更新 | `.agents/skills/skill-selection/SKILL.md` |
+| engineering-decisions | 判断返し・ADR 化の判断 | `.agents/skills/engineering-decisions/SKILL.md` |
+| writing-discipline | 文章（docs/Issue/PR）を残す前 | `.agents/skills/writing-discipline/SKILL.md` |
+| code-naming + system-quality | コード変更前 | `.agents/skills/code-naming/SKILL.md` / `.agents/skills/system-quality/SKILL.md` |
+| correctness-assurance | 検証設計・等価性試験 | `.agents/skills/correctness-assurance/SKILL.md` |
+| quality-gate | ticket PR の land 条件確認 | `.agents/skills/quality-gate/SKILL.md` |
+| github-delivery | Issue/PR 運用・証跡記録 | `.agents/skills/github-delivery/SKILL.md` |
+| agent-recovery | 実行失敗からの復帰 | `.agents/skills/agent-recovery/SKILL.md` |
+| debug-execution | 再現・切り分け | `.agents/skills/debug-execution/SKILL.md` |
+| onboarding | この repo の最初の案内 | `.agents/skills/onboarding/SKILL.md` |
+
+- トップ契約: `constitution/CONSTITUTION.md` / 現行 operating model: `organization/profiles/release-driven-solo.md`（いずれも aude-skills v0.21.0 出典・冒頭参照）。
