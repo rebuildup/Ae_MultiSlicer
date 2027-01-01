@@ -1,0 +1,58 @@
+name: core
+
+# SDK-free Rust core verification (SUPERVISION.md §4).
+# NOTE: the `core/` workspace is added by a later PR (Issue #6). Until it
+# exists, the working-directory check makes every step a no-op success so
+# this workflow can land first and stay green. Once core/ lands, remove the
+# guard and let the steps run unconditionally.
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check core workspace presence
+        id: core
+        run: |
+          if [ -f core/Cargo.toml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "core/ workspace not present yet (added by the Issue #6 PR); steps below are skipped."
+          fi
+
+      - name: cargo fmt --check
+        if: steps.core.outputs.present == 'true'
+        working-directory: core
+        run: cargo fmt --check
+
+      - name: cargo clippy
+        if: steps.core.outputs.present == 'true'
+        working-directory: core
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: cargo test (debug)
+        if: steps.core.outputs.present == 'true'
+        working-directory: core
+        run: cargo test --workspace
+
+      - name: cargo test (release, golden regen consistency)
+        if: steps.core.outputs.present == 'true'
+        working-directory: core
+        run: cargo test --workspace --release
+
+  # Heavy benches and the aexlo old-vs-new comparison run via
+  # workflow_dispatch only (see ADR-0003), never on every push.
