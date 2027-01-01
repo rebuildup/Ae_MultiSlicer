@@ -2,7 +2,7 @@
 
 - Status: Accepted（最終計測は **静穏環境（CI bench job）で実施済み** — 後述「最終計測結果」
   が本ADRの確定値。主要負荷は目標10%未満のため **改善未証明** と記録）
-- Date: 2027-01-05
+- Date: 2027-01-01
 - Related: Issue #6, ADR-0004, docs/spec/render-core-contract.md §6.3,
   `verify/bench/results-2027-01-01.json`, `core/render-core/benches/kernel.rs`
 
@@ -127,7 +127,7 @@ gh workflow run core.yml --ref 6    # benchジョブ（静穏な専用ランナ�
 
 - Status: Accepted（静穏CI bench run
   https://github.com/rebuildup/Ae_MultiSlicer/actions/runs/53131428539 で実測・確定）
-- Date: 2027-01-05
+- Date: 2027-01-01
 - Related: Issue #8, PR #13, `verify/bench/results-ci-53131428539.json`
 
 ### 支配要因の特定（callgrind・命令数プロファイル）
@@ -178,7 +178,7 @@ Issue #8 初期仮説（heavy での hoist 拡大・サンプラ単相化）は�
 新規 `tests/coherence.rs`（キャッシュ述語がフル探索と一致することを正常表/
 変形表双方 + shadow規則で固定）、並行・失敗注入・契約試験 green。
 
-### 計測方法の妥当性（横断通知 2027-01-05 への対応）
+### 計測方法の妥当性（横断通知 2027-01-01 への対応）
 
 MultiSlicerの全ケースは**演算律速**である: bbox刈り込み・圏外コピーはなく、
 全出力画素が回転+探索+3寄与+サンプルを通過する。4K heavyでメモリ流量は
@@ -192,7 +192,7 @@ run 53098365455（旧実装）と今回のrunで絶対値のドリフトも±5%�
 
 ### 最終計測結果（CI bench run 53131428539・本Issueの確定値）
 
-- 環境: Linux 6.11.0-1017-aws x86_64、Intel Xeon 6975P-C・4コア、
+- 環境: Linux 7.0.0-1021-aws x86_64、Intel Xeon 6975P-C・4コア、
   rustc 1.101.0 / g++ 15.2.0（ref: cc crate -O2 -fwrapv -ffp-contract=off）
 - 条件: criterion warmup 3s + 計測5s、sample_size 30。生データ:
   `verify/bench/results-ci-53131428539.json`

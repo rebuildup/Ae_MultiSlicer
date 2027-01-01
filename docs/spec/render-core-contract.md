@@ -1,7 +1,7 @@
 # render-core-contract — MultiSlicer 描画コア共通契約（製品版）
 
 - Status: Accepted（Issue #6 実装PR）
-- Date: 2027-01-05
+- Date: 2027-01-01
 - Related: SUPERVISION.md §5, Issue #6, ADR-0003, ADR-0004, ADR-0005
 - 比較元（旧実装）SHA: `c5bf994b6de6f562564037aed00902ef50e51fd7`（master, 着手時再確認）
 - 本書は SUPERVISION.md §5「描画コア共通契約」の MultiSlicer 製品版である。
