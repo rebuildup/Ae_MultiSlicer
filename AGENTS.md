@@ -24,6 +24,8 @@ mise run test:core           # Rust core 試験（core/ は後続PRで追加さ�
 
 1. Issue 番号の branch を作る → 2. meaningful commit（英語・`<prefix>: <title>`）→ 3. push → 4. PR（本文は日本語・証跡必須）。
 
+一時出力は `.tmp/` 配下のみ。text search は `rg`。（SUPERVISION §3 house rule の転記）
+
 ## 実機・GUI 検証の境界
 
 - 実 AE 検証は `verify/ae-a8n/` 経由（ido-bata/ae-a8n）のみ認定。未認定経路・fallback 禁止。
