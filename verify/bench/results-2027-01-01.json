@@ -1,0 +1,256 @@
+{
+  "collected_at": "2027-01-01T05:54:40.593Z",
+  "environment": {
+    "uname": "Linux 7.3.11-hoody3 x86_64",
+    "cpu": "model name\t: Intel(R) Xeon(R) E-2288G CPU @ 3.70GHz",
+    "cores": "2",
+    "loadavg_at_collect": "6.13 6.09 5.13 1/144 4174140",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "gpp": "g++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "command": "cd core && cargo bench -p render-core --features bench-ref",
+  "ref_build": "cc crate, -O2 -fwrapv -ffp-contract=off (ref/shim.cpp, verbatim legacy kernel)",
+  "criterion_defaults": "warmup 3s, measurement 5s, sample_size 30 (frame group)",
+  "frame_benchmarks": [
+    {
+      "group": "frame",
+      "bench": "rust/1080p_light_d8",
+      "median_us": 63662.24016666666,
+      "median_ci_us": [
+        61239.7175,
+        72368.58283333333
+      ],
+      "p95_us": 85607.847,
+      "samples": 30,
+      "raw_median_estimate_ns": 63662240.166666664,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/1080p_heavy_d8",
+      "median_us": 191999.06975,
+      "median_ci_us": [
+        161331.9845,
+        224762.20475
+      ],
+      "p95_us": 279478.129,
+      "samples": 30,
+      "raw_median_estimate_ns": 191999069.75,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_light_d8",
+      "median_us": 154480.96325,
+      "median_ci_us": [
+        136149.17525,
+        165697.25925
+      ],
+      "p95_us": 242653.3815,
+      "samples": 30,
+      "raw_median_estimate_ns": 154480963.25,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_heavy_d8",
+      "median_us": 556915.4115,
+      "median_ci_us": [
+        507112.0805,
+        637544.8365
+      ],
+      "p95_us": 682686.561,
+      "samples": 30,
+      "raw_median_estimate_ns": 556915411.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_heavy_d16",
+      "median_us": 533225.1895,
+      "median_ci_us": [
+        487081.5055,
+        584510.9475
+      ],
+      "p95_us": 703175.634,
+      "samples": 30,
+      "raw_median_estimate_ns": 533225189.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/1080p_light_d8",
+      "median_us": 70043.9635,
+      "median_ci_us": [
+        67554.09,
+        75786.44275
+      ],
+      "p95_us": 107193.412,
+      "samples": 30,
+      "raw_median_estimate_ns": 70043963.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/1080p_heavy_d8",
+      "median_us": 314600.0495,
+      "median_ci_us": [
+        296577.6815,
+        326148.4015
+      ],
+      "p95_us": 379480.655,
+      "samples": 30,
+      "raw_median_estimate_ns": 314600049.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_light_d8",
+      "median_us": 395560.509,
+      "median_ci_us": [
+        360806.402,
+        421978.069
+      ],
+      "p95_us": 530708.339,
+      "samples": 30,
+      "raw_median_estimate_ns": 395560509,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_heavy_d8",
+      "median_us": 997750.8335,
+      "median_ci_us": [
+        936519.019,
+        1039972.475
+      ],
+      "p95_us": 1300225.593,
+      "samples": 30,
+      "raw_median_estimate_ns": 997750833.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_heavy_d16",
+      "median_us": 1099600.3775,
+      "median_ci_us": [
+        951130.647,
+        1198325.8645
+      ],
+      "p95_us": 1480504.944,
+      "samples": 30,
+      "raw_median_estimate_ns": 1099600377.5,
+      "sampling_mode": "Flat"
+    }
+  ],
+  "table_build_benchmarks": [
+    {
+      "group": "table_build",
+      "bench": "2",
+      "median_us": 0.3905923259350036,
+      "median_ci_us": [
+        0.3710902802610406,
+        0.42271122994652405
+      ],
+      "p95_us": 0.6336568277310924,
+      "samples": 100,
+      "raw_median_estimate_ns": 390.5923259350036,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "table_build",
+      "bench": "500",
+      "median_us": 15.030628934209235,
+      "median_ci_us": [
+        14.913289336917563,
+        15.471294196219864
+      ],
+      "p95_us": 43.10780322580645,
+      "samples": 100,
+      "raw_median_estimate_ns": 15030.628934209235,
+      "sampling_mode": "Linear"
+    }
+  ],
+  "rust_vs_ref": [
+    {
+      "case": "1080p_light_d8",
+      "ref_median_us": 70043.9635,
+      "rust_median_us": 63662.24016666666,
+      "improvement_pct": 9.111025439520326,
+      "ref_ci_us": [
+        67554.09,
+        75786.44275
+      ],
+      "rust_ci_us": [
+        61239.7175,
+        72368.58283333333
+      ],
+      "ref_p95_us": 107193.412,
+      "rust_p95_us": 85607.847
+    },
+    {
+      "case": "1080p_heavy_d8",
+      "ref_median_us": 314600.0495,
+      "rust_median_us": 191999.06975,
+      "improvement_pct": 38.97042608380137,
+      "ref_ci_us": [
+        296577.6815,
+        326148.4015
+      ],
+      "rust_ci_us": [
+        161331.9845,
+        224762.20475
+      ],
+      "ref_p95_us": 379480.655,
+      "rust_p95_us": 279478.129
+    },
+    {
+      "case": "4k_light_d8",
+      "ref_median_us": 395560.509,
+      "rust_median_us": 154480.96325,
+      "improvement_pct": 60.94631295714103,
+      "ref_ci_us": [
+        360806.402,
+        421978.069
+      ],
+      "rust_ci_us": [
+        136149.17525,
+        165697.25925
+      ],
+      "ref_p95_us": 530708.339,
+      "rust_p95_us": 242653.3815
+    },
+    {
+      "case": "4k_heavy_d8",
+      "ref_median_us": 997750.8335,
+      "rust_median_us": 556915.4115,
+      "improvement_pct": 44.18291693664618,
+      "ref_ci_us": [
+        936519.019,
+        1039972.475
+      ],
+      "rust_ci_us": [
+        507112.0805,
+        637544.8365
+      ],
+      "ref_p95_us": 1300225.593,
+      "rust_p95_us": 682686.561
+    },
+    {
+      "case": "4k_heavy_d16",
+      "ref_median_us": 1099600.3775,
+      "rust_median_us": 533225.1895,
+      "improvement_pct": 51.507365729328335,
+      "ref_ci_us": [
+        951130.647,
+        1198325.8645
+      ],
+      "rust_ci_us": [
+        487081.5055,
+        584510.9475
+      ],
+      "ref_p95_us": 1480504.944,
+      "rust_p95_us": 703175.634
+    }
+  ]
+}
