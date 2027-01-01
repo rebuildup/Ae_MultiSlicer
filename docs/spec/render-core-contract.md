@@ -225,7 +225,7 @@ Linux x86_64 で Rust `f32::sin/cos/floor` と C `sinf/cosf/floorf` の bit一�
   `expected.raw` = 全行描画（候補の挙動・byte一致）、`legacy_range.raw` =
   旧挙動の残置状態（幅以上の行が初期値のまま = harnessでは 0x5A センチネル）。
   該当行の旧実装がAEホスト上で何を残すかはAEのバッファ初期化に依存するため、
-  期待値の定義は別Issueで行う（**追跡先: Issue番号は監督が後で記入**）。
+  期待値の定義は別Issueで行う（**追跡先: #9**）。
 
 ### 8.2 出力バッファと入力バッファの関係
 
