@@ -18,7 +18,11 @@ jobs:
   core:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the verbatim extract check reads the baseline blob
+      # (c5bf994) with `git show`, which needs the commit present.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
