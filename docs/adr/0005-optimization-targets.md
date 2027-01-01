@@ -74,7 +74,7 @@ g++ 14.2（ref: cc crate -O2 -fwrapv -ffp-contract=off）、criterion
 ## 再計測手順（CI bench job・最終条件・実行済み）
 
 ```sh
-gh workflow run verify.yml --ref 6   # benchジョブ（静穏な専用ランナ）
+gh workflow run core.yml --ref 6    # benchジョブ（静穏な専用ランナ・workflow_dispatch専用ジョブ）
 # - cargo bench -p render-core --features bench-ref
 # - examples/peak_memory.rs によるピークメモリ計測（主要負荷3ケース×両実装）
 # - bun scripts/collect-bench.mjs → verify/bench/results-<date>.json を
