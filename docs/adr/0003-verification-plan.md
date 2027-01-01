@@ -16,7 +16,7 @@
 1. 本環境は Linux x86_64。AE・macOS・Windows ホストなし。
    実AE検証（ae-a8n）は実行不可。
 2. aexlo（potistudio/aexlo）は win x64 / mac arm64 専用のため本環境では
-   稼働不可。CI（windows-latest / macos-14 arm64）で実行する設計。
+   稼働不可。CI（windows-latest / macos-26 arm64）で実行する設計。
 3. 許諾済みSDK入手経路は `rebuildup/my-ae-sdk-storage` release `sdk`
    （AfterEffectsSDK_25.6_61_{win,mac}.zip）のみ。**SDK 26.5 は入手経路に
    存在しない**。よって SDK 26.5 要求（旧PR #5 の AE 2026 想定）は
@@ -81,3 +81,13 @@ NOT_RUN は成功とも失敗とも扱わない。実施条件が整った時点
   継続する。修復は本基盤PRのスコープ外。
 - SDK秘密の更新手順: user操作が必要。更新後、build.yml（維持）が
   SDK 25.6 を取得して compile 検証を実施する。
+
+## runner 移行記録（macos-14 → macos-26）
+
+- GitHub Actions の `macos-14` runner label は **2026-11-02 に retire 済み**。
+  `build.yml` は `macos-26`（arm64）+ Xcode **26.6** pin に移行済み
+  （移行commit: `d53ff43b5098e4f340f5dea6b03adc4507df47bc`）。
+- 情報源（2027-01-01 確認）:
+  - https://github.com/actions/runner-images/issues/13518
+  - https://github.com/actions/runner-images/issues/15456
+- 本ADR・AGENTS.md・verify/README.md の runner 表記も `macos-26` に統一した。

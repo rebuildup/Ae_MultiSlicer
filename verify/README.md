@@ -15,6 +15,6 @@
 ## 実行可否の現状（ADR-0003 参照）
 
 - 本環境は Linux・AEホスト無しのため (b)(c) は **NOT_RUN**。
-- (b) は CI (windows-latest / macos-14 arm64) の workflow_dispatch で実行する
+- (b) は CI (windows-latest / macos-26 arm64) の workflow_dispatch で実行する
   設計。SDK秘密（`AE_SDK_DOWNLOAD_TOKEN`）が更新されるまで実行不可。
 - NOT_RUN を成功扱いしない。実施条件が揃った時点で結果を記録する。
