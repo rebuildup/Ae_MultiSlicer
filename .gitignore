@@ -431,3 +431,8 @@ tmp/
 /.claude/skills/system-quality
 /.claude/skills/writing-discipline
 # skills:end
+
+# XcodeGen project and host-specific local paths
+/MultiSlicer.xcodeproj/
+/build/
+/.env.local
