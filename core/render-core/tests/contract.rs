@@ -221,19 +221,48 @@ fn kernel_constants_match_legacy() {
         k["pf_max_chan16"].as_f64().unwrap() as f32
     );
 
-    // and the legacy header agrees (verbatim constant block)
-    let header = src("MultiSlicer.h");
-    for (needle, _) in [
-        ("#define RANDOM_HASH_MULT1 1099087", ()),
-        ("#define RANDOM_HASH_MULT2 2654435761", ()),
-        ("#define RANDOM_HASH_MASK 0x7FFFFFFF", ()),
-        ("#define RANDOM_SINE_MULT 12.9898f", ()),
-        ("#define RANDOM_SINE_ADD 43758.5453f", ()),
-        ("#define DEFAULT_FEATHER 0.5f", ()),
-        ("#define BINARY_SEARCH_THRESHOLD 8", ()),
-        ("#define COVERAGE_THRESHOLD 0.001f", ()),
+    // The kernel-only constants left MultiSlicer.h together with the kernel
+    // (the host no longer uses them); their preserved verbatim copy is the
+    // reference harness extract, pinned here instead.
+    let defs = src("ref/ae_stub/kernel_defs.inc");
+    for needle in [
+        "#define RANDOM_HASH_MULT1 1099087",
+        "#define RANDOM_HASH_MULT2 2654435761",
+        "#define RANDOM_HASH_MASK 0x7FFFFFFF",
+        "#define RANDOM_SINE_MULT 12.9898f",
+        "#define RANDOM_SINE_ADD 43758.5453f",
+        "#define DEFAULT_FEATHER 0.5f",
+        "#define BINARY_SEARCH_THRESHOLD 8",
+        "#define COVERAGE_THRESHOLD 0.001f",
+        "#define SAMPLE_ROUND_OFFSET 0.5f",
+        "#define FEATHER_SOFT_EDGE (2.0f * DEFAULT_FEATHER)",
+        "#define FIXED_POINT_SCALE 65536.0f",
     ] {
-        assert!(header.contains(needle), "legacy header lost: {needle}");
+        assert!(defs.contains(needle), "verbatim kernel defs lost: {needle}");
+    }
+    // The host keeps the constants it still uses (FrameSetup / early exit /
+    // anchor conversion) — and only those.
+    let header = src("MultiSlicer.h");
+    for needle in [
+        "#define FULL_WIDTH_THRESHOLD 1.0f",
+        "#define WIDTH_TOLERANCE 0.0001f",
+        "#define NO_EFFECT_THRESHOLD 0.001f",
+        "#define FIXED_POINT_SCALE 65536.0f",
+        "#define EXPANSION_MULTIPLIER 2.5f",
+        "#define MAX_EXPANSION 25000",
+    ] {
+        assert!(header.contains(needle), "host constant lost: {needle}");
+    }
+    for gone in [
+        "RANDOM_HASH_MULT1",
+        "SliceSegment",
+        "SliceContext",
+        "BINARY_SEARCH_THRESHOLD",
+    ] {
+        assert!(
+            !header.contains(gone),
+            "kernel leftover in host header: {gone}"
+        );
     }
     // PF_MAX_CHAN16 comes from the AE SDK, not MultiSlicer.h: pin the stub
     // the reference harness compiles the legacy kernel against.

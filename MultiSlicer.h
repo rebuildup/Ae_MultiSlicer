@@ -92,9 +92,9 @@ enum {
   SEED_DISK_ID
 };
 
-// SliceSegment / SliceContext moved to the Rust render core together with
-// the pixel kernel (docs/spec/render-core-contract.md). The host talks to
-// the core through AcParams/AcBuffer (core/render-ffi/include/
+// The slice segment/context types moved to the Rust render core together
+// with the pixel kernel (docs/spec/render-core-contract.md). The host talks
+// to the core through AcParams/AcBuffer (core/render-ffi/include/
 // multislicer_render.h).
 
 extern "C" {
