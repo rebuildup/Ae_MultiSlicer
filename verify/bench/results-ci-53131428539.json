@@ -1,0 +1,312 @@
+{
+  "collected_at": "2027-01-01T11:26:12.284Z",
+  "environment": {
+    "uname": "Linux 7.0.0-1021-aws x86_64",
+    "cpu": "model name\t: Intel(R) Xeon(R) 6975P-C",
+    "cores": "4",
+    "loadavg_at_collect": "1.47 0.86 0.37 2/296 3677",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "gpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "peak_memory": [
+    {
+      "case": "1080p_heavy_d8",
+      "impl": "rust",
+      "input_bytes": 8294400,
+      "output_bytes": 11684800,
+      "rss_before_render_bytes": 22425600,
+      "rss_after_render_bytes": 22683648,
+      "vm_hwm_bytes": 22683648
+    },
+    {
+      "case": "1080p_heavy_d8",
+      "impl": "ref",
+      "input_bytes": 8294400,
+      "output_bytes": 11684800,
+      "rss_before_render_bytes": 22683648,
+      "rss_after_render_bytes": 22683648,
+      "vm_hwm_bytes": 22683648
+    },
+    {
+      "case": "4k_heavy_d8",
+      "impl": "rust",
+      "input_bytes": 33177600,
+      "output_bytes": 39688000,
+      "rss_before_render_bytes": 75571200,
+      "rss_after_render_bytes": 75571200,
+      "vm_hwm_bytes": 75571200
+    },
+    {
+      "case": "4k_heavy_d8",
+      "impl": "ref",
+      "input_bytes": 33177600,
+      "output_bytes": 39688000,
+      "rss_before_render_bytes": 75571200,
+      "rss_after_render_bytes": 75571200,
+      "vm_hwm_bytes": 75571200
+    },
+    {
+      "case": "4k_heavy_d16",
+      "impl": "rust",
+      "input_bytes": 66355200,
+      "output_bytes": 79376000,
+      "rss_before_render_bytes": 148434944,
+      "rss_after_render_bytes": 148434944,
+      "vm_hwm_bytes": 148434944
+    },
+    {
+      "case": "4k_heavy_d16",
+      "impl": "ref",
+      "input_bytes": 66355200,
+      "output_bytes": 79376000,
+      "rss_before_render_bytes": 148434944,
+      "rss_after_render_bytes": 148434944,
+      "vm_hwm_bytes": 148434944
+    }
+  ],
+  "command": "cd core && cargo bench -p render-core --features bench-ref",
+  "ref_build": "cc crate, -O2 -fwrapv -ffp-contract=off (ref/shim.cpp, verbatim legacy kernel)",
+  "criterion_defaults": "warmup 3s, measurement 5s, sample_size 30 (frame group)",
+  "frame_benchmarks": [
+    {
+      "group": "frame",
+      "bench": "ref/1080p_light_d8",
+      "median_us": 19810.6181547619,
+      "median_ci_us": [
+        19800.985,
+        19826.033882850246
+      ],
+      "p95_us": 19918.52996,
+      "samples": 30,
+      "raw_median_estimate_ns": 19810618.154761903,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_heavy_d16",
+      "median_us": 247362.52,
+      "median_ci_us": [
+        247188.605,
+        247696.7415
+      ],
+      "p95_us": 248197.694,
+      "samples": 30,
+      "raw_median_estimate_ns": 247362520,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_light_d8",
+      "median_us": 77340.155,
+      "median_ci_us": [
+        77303.8845,
+        77411.70025
+      ],
+      "p95_us": 78104.495,
+      "samples": 30,
+      "raw_median_estimate_ns": 77340155,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/1080p_heavy_d8",
+      "median_us": 81264.61133333333,
+      "median_ci_us": [
+        81183.632,
+        81354.425
+      ],
+      "p95_us": 81556.27,
+      "samples": 30,
+      "raw_median_estimate_ns": 81264611.33333333,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_heavy_d8",
+      "median_us": 236414.0435,
+      "median_ci_us": [
+        236292.7,
+        236573.009
+      ],
+      "p95_us": 238318.671,
+      "samples": 30,
+      "raw_median_estimate_ns": 236414043.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/1080p_light_d8",
+      "median_us": 14639.000314102565,
+      "median_ci_us": [
+        14626.843035714286,
+        14663.634281818182
+      ],
+      "p95_us": 14784.5395,
+      "samples": 30,
+      "raw_median_estimate_ns": 14639000.314102564,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_heavy_d16",
+      "median_us": 108177.324,
+      "median_ci_us": [
+        107996.13925,
+        108313.076
+      ],
+      "p95_us": 109142.415,
+      "samples": 30,
+      "raw_median_estimate_ns": 108177324,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_light_d8",
+      "median_us": 57007.831333333335,
+      "median_ci_us": [
+        56991.0945,
+        57068.34483333333
+      ],
+      "p95_us": 57449.702666666664,
+      "samples": 30,
+      "raw_median_estimate_ns": 57007831.333333336,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/1080p_heavy_d8",
+      "median_us": 35699.0965,
+      "median_ci_us": [
+        35511.1781,
+        35866.5528
+      ],
+      "p95_us": 37437.396,
+      "samples": 30,
+      "raw_median_estimate_ns": 35699096.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_heavy_d8",
+      "median_us": 101070.237,
+      "median_ci_us": [
+        100936.047,
+        101386.435
+      ],
+      "p95_us": 104545.2915,
+      "samples": 30,
+      "raw_median_estimate_ns": 101070237,
+      "sampling_mode": "Flat"
+    }
+  ],
+  "table_build_benchmarks": [
+    {
+      "group": "table_build",
+      "bench": "500",
+      "median_us": 11.820870901832956,
+      "median_ci_us": [
+        11.813542038690477,
+        11.83246057190318
+      ],
+      "p95_us": 11.904532417582416,
+      "samples": 100,
+      "raw_median_estimate_ns": 11820.870901832955,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "table_build",
+      "bench": "2",
+      "median_us": 0.06617199118375382,
+      "median_ci_us": [
+        0.06612243738129155,
+        0.06622197843915996
+      ],
+      "p95_us": 0.06658406186216353,
+      "samples": 100,
+      "raw_median_estimate_ns": 66.17199118375382,
+      "sampling_mode": "Linear"
+    }
+  ],
+  "rust_vs_ref": [
+    {
+      "case": "1080p_light_d8",
+      "ref_median_us": 19810.6181547619,
+      "rust_median_us": 14639.000314102565,
+      "improvement_pct": 26.10528253211639,
+      "ref_ci_us": [
+        19800.985,
+        19826.033882850246
+      ],
+      "rust_ci_us": [
+        14626.843035714286,
+        14663.634281818182
+      ],
+      "ref_p95_us": 19918.52996,
+      "rust_p95_us": 14784.5395
+    },
+    {
+      "case": "4k_heavy_d16",
+      "ref_median_us": 247362.52,
+      "rust_median_us": 108177.324,
+      "improvement_pct": 56.26769811368351,
+      "ref_ci_us": [
+        247188.605,
+        247696.7415
+      ],
+      "rust_ci_us": [
+        107996.13925,
+        108313.076
+      ],
+      "ref_p95_us": 248197.694,
+      "rust_p95_us": 109142.415
+    },
+    {
+      "case": "4k_light_d8",
+      "ref_median_us": 77340.155,
+      "rust_median_us": 57007.831333333335,
+      "improvement_pct": 26.289478818172352,
+      "ref_ci_us": [
+        77303.8845,
+        77411.70025
+      ],
+      "rust_ci_us": [
+        56991.0945,
+        57068.34483333333
+      ],
+      "ref_p95_us": 78104.495,
+      "rust_p95_us": 57449.702666666664
+    },
+    {
+      "case": "1080p_heavy_d8",
+      "ref_median_us": 81264.61133333333,
+      "rust_median_us": 35699.0965,
+      "improvement_pct": 56.070550373312564,
+      "ref_ci_us": [
+        81183.632,
+        81354.425
+      ],
+      "rust_ci_us": [
+        35511.1781,
+        35866.5528
+      ],
+      "ref_p95_us": 81556.27,
+      "rust_p95_us": 37437.396
+    },
+    {
+      "case": "4k_heavy_d8",
+      "ref_median_us": 236414.0435,
+      "rust_median_us": 101070.237,
+      "improvement_pct": 57.24863231316459,
+      "ref_ci_us": [
+        236292.7,
+        236573.009
+      ],
+      "rust_ci_us": [
+        100936.047,
+        101386.435
+      ],
+      "ref_p95_us": 238318.671,
+      "rust_p95_us": 104545.2915
+    }
+  ]
+}

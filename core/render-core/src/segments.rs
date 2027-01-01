@@ -40,6 +40,14 @@ pub struct SegmentRow {
     pub ve_m_f: f32,
     /// shift_amount * shift_random_factor * shift_direction (legacy order)
     pub offset_pixels: f32,
+    /// Kernel-side hoist of `shift_dir_x * offset_pixels`
+    /// (`-angle_sin * offset_pixels`): the identical single product the
+    /// legacy template evaluated per contribution, filled in once per
+    /// frame by `kernel::render_frame`.
+    pub offset_dx: f32,
+    /// Kernel-side hoist of `shift_dir_y * offset_pixels`
+    /// (`angle_cos * offset_pixels`), see `offset_dx`.
+    pub offset_dy: f32,
 }
 
 /// Legacy `InitializeSliceSegments`: fills `segments` (len = num_slices).
@@ -108,6 +116,10 @@ pub fn precompute_segment_rows(segments: &[SliceSegment], shift_amount: f32) -> 
                 vs_p_f: seg.visible_start + DEFAULT_FEATHER,
                 ve_m_f: seg.visible_end - DEFAULT_FEATHER,
                 offset_pixels,
+                // overwritten by `kernel::render_frame` (per-frame hoist);
+                // zeroed here so the struct is fully initialized
+                offset_dx: 0.0,
+                offset_dy: 0.0,
             }
         })
         .collect()

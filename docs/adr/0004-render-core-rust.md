@@ -1,7 +1,7 @@
 # ADR-0004: 描画コアを Rust に移行する（Blood は不採用）
 
 - Status: Accepted
-- Date: 2027-01-05
+- Date: 2027-01-01
 - Related: Issue #6, docs/spec/render-core-contract.md, ADR-0003, ADR-0005
 
 ## 決定

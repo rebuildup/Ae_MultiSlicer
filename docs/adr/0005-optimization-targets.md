@@ -2,7 +2,7 @@
 
 - Status: Accepted（最終計測は **静穏環境（CI bench job）で実施済み** — 後述「最終計測結果」
   が本ADRの確定値。主要負荷は目標10%未満のため **改善未証明** と記録）
-- Date: 2027-01-05
+- Date: 2027-01-01
 - Related: Issue #6, ADR-0004, docs/spec/render-core-contract.md §6.3,
   `verify/bench/results-2027-01-01.json`, `core/render-core/benches/kernel.rs`
 
@@ -122,3 +122,104 @@ gh workflow run core.yml --ref 6    # benchジョブ（静穏な専用ランナ�
 
 （入出力バッファサイズが支配的。rust側の追加ヒープ割当なし・メモリ面での退化なし。
 実バイナリ全体のピークメモリは実バイナリビルド不可のため NOT_RUN）
+
+## Issue #8: 主要負荷10%目標の達成（スキャンライン整合キャッシュ）
+
+- Status: Accepted（静穏CI bench run
+  https://github.com/rebuildup/Ae_MultiSlicer/actions/runs/53131428539 で実測・確定）
+- Date: 2027-01-01
+- Related: Issue #8, PR #13, `verify/bench/results-ci-53131428539.json`
+
+### 支配要因の特定（callgrind・命令数プロファイル）
+
+開発機はマルチテナントで時間計測が不安定なため、支配要因の特定には
+valgrind/callgrind の命令数（Ir・決定論的）を用いた（1080p heavy d8・1フレーム・
+2,353,320画素）:
+
+| 要因 | Ir | 画素あたり | 全体比 |
+| --- | --- | --- | --- |
+| find_slice_index（500分割二分探索） | 387.6M | ≈165 | カーネルの 54% |
+| accumulate + sample + finalize/store | 333.4M | ≈142 | カーネルの 46% |
+
+→ 支配要因は探索（二分探索 ≈9反復 × 分岐予測困難な比較）であり、
+Issue #8 初期仮説（heavy での hoist 拡大・サンプラ単相化）は二次的。
+**スキャンライン上の隣接画素はほぼ同じスライスに属する**（heavyで測定した
+ヒット率 90.2%）ことに着目し、前画素の探索結果を再利用するキャッシュを設計した。
+
+### 実施した最適化（すべてビット等価・アルゴリズム不変）
+
+1. **スキャンライン整合スライスIndexキャッシュ**（`kernel.rs::process`）:
+   前画素のIndexを保持し、`slice_x` が当該セグメントの開区間
+   `(slice_start, slice_end)` 内 かつ 最終分割点 `last_end` 以下のときのみ再利用。
+   - 正常表（`div_points` 全体が非減少）では、開区間内の点に対して包含
+     セグメントは一意であり、旧 `FindSliceIndex` の二分探索が同じIndexを
+     返すことをコード上で証明（同値性は `tests/coherence.rs` で固定）。
+   - **変形表**（`CalculateDivisionPoints` は `div_points[n]` を `div_points[n-1]`
+     と照合しないため、最終セグメントが反転し得る。heavy benchケース
+     seed=42/n=500 自身が `div[499]=2316.7 > div[500]=2202.9` の変形表）では、
+     反転最終セグメントの開区間 `(div[n], div[n-1])` が前セグメントの
+     領域と重なる。旧lookupはこの領域で early-out により常に `n-1` を返す
+     ため、ヒット条件の `slice_x <= last_end` がこの shadow 領域を排除する。
+     両表形状でビット等価が成立。
+   - 有効化は `n > BINARY_SEARCH_THRESHOLD`（8）のみ。軽負荷（n=2）は
+     線形探索のまま不变。
+2. 行単位 hoist: `world_y` / `dy` / 積 `dy * nsin` を行ループ外へ
+   （同一の単一積・丸め）。
+3. セグメント単位 hoist: `shift_dir * offset_pixels` を `SegmentRow` の
+   `offset_dx`/`offset_dy` にフレーム毎1回計算（旧テンプレートが寄与毎に
+   評価した同一積）。
+4. accumulate の隣接存在チェック（`idx-1`/`idx+1` の境界検査）を寄与毎から
+   画素毎1回へ集約。寄与順 `idx, idx-1, idx+1` は不変
+   （`accum_a` の加算順序はビット等価契約の一部）。
+5. サンプラ単相化: `PixelT::PIXEL_SIZE` 定数（4/8/16）で深度毎の実行時分岐を削除
+   （`process::<P>` は深度一致バッファでのみ実体化されるため等価）。
+
+検証: golden 15ケース byte一致（RNG表・角度表・縦長反例込み・debug/release）、
+新規 `tests/coherence.rs`（キャッシュ述語がフル探索と一致することを正常表/
+変形表双方 + shadow規則で固定）、並行・失敗注入・契約試験 green。
+
+### 計測方法の妥当性（横断通知 2027-01-01 への対応）
+
+MultiSlicerの全ケースは**演算律速**である: bbox刈り込み・圏外コピーはなく、
+全出力画素が回転+探索+3寄与+サンプルを通過する。4K heavyでメモリ流量は
+約75MB/216ms ≈ 350MB/s（DRAM帯域の1〜2桁下）、演算量は約2.6G Ir/frame。
+したがってsep_colorで問題になったメモリ帯域律速ケースのグループ分離ドリフトは
+本来発生せず、実際 CI criterion 95% CI は中央値の ±0.21% 未満で
+run 53098365455（旧実装）と今回のrunで絶対値のドリフトも±5%以内
+（例: 1080p heavy ref 77.29→81.27ms）である。実装差とばらつきの分離は
+「両実装の95% CI非重複 + 改善幅が旧実装の反復ばらつきを大幅に上回る」で示す
+（全ケースで成立。下表）。
+
+### 最終計測結果（CI bench run 53131428539・本Issueの確定値）
+
+- 環境: Linux 7.0.0-1021-aws x86_64、Intel Xeon 6975P-C・4コア、
+  rustc 1.101.0 / g++ 15.2.0（ref: cc crate -O2 -fwrapv -ffp-contract=off）
+- 条件: criterion warmup 3s + 計測5s、sample_size 30。生データ:
+  `verify/bench/results-ci-53131428539.json`
+
+| ケース | ref 中央値 | rust 中央値 | 中央値短縮 | 前回run 53098365455 | 判定 |
+| --- | --- | --- | --- | --- | --- |
+| 1080p 軽負荷 8bpp | 19.81 ms | 14.64 ms | **+26.11%** | +20.48% | 改善（維持条件を上回る） |
+| 4K 軽負荷 8bpp | 77.34 ms | 57.01 ms | **+26.29%** | +20.21% | 改善（維持条件を上回る） |
+| **1080p 主要負荷 8bpp** | 81.27 ms | 35.70 ms | **+56.07%** | +9.35% | **目標10%超 → 改善証明** |
+| **4K 主要負荷 8bpp** | 236.41 ms | 101.07 ms | **+57.25%** | +6.34% | **目標10%超 → 改善証明** |
+| **4K 主要負荷 16bpp** | 247.36 ms | 108.18 ms | **+56.27%** | +8.65% | **目標10%超 → 改善証明** |
+
+- ばらつきの分離: 全ケースで両実装のcriterion 95% CI は非重複
+  （例: 1080p heavy ref [81.184, 81.354] vs rust [35.511, 35.867] ms）。
+  旧実装（ref）の反復ばらつきは中央値の ±0.21% 未満であり、改善幅はこれを
+  250倍以上上回る。run間の絶対値ドリフト（ref 1080p heavy 77.29→81.27ms、+5.2%）
+  を考慮しても判定は不変。
+- callgrind命令数の裏付け: 1080p heavy のカーネルIrは 721M → 376M（-48%）、
+  探索は 387.6M → 33.7M Ir（-91%、ヒット率90.2%と整合）。
+- ピークメモリ（vm_hwm・in-process）: 主要負荷3ケースで rust == ref
+  （1080p heavy 21.63 MiB / 4K-8bpp 72.07 MiB / 4K-16bpp 141.56 MiB）。
+  追加ヒープ割当なし（`SegmentRow` 8バイト拡大のみ、500分割で4KB）。
+  実バイナリ全体のピークメモリは実バイナリビルド不可のため NOT_RUN。
+
+### 判定
+
+**Issue #8 の受入条件を達成**: 主要負荷3ケースとも静穏CI benchで中央値
+56%超の短縮（目標10%を大幅に超過）、golden 15ケース byte一致・並行同seed
+再現を維持、軽負荷の改善（+20%）も維持・拡大（+26%）。
+最適化完了と記録する。
