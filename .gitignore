@@ -436,11 +436,3 @@ tmp/
 /MultiSlicer.xcodeproj/
 /build/
 /.env.local
-
-# Rust core workspace (Issue #6)
-core/target/
-core/**/target/
-
-# Ref harness / scratch outputs (house rule: temp files live in .tmp/)
-.tmp/
-ref/harness
