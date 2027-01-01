@@ -100,8 +100,10 @@ AcStatus multislicer_render_frame(const AcParams *params, const AcBuffer *input,
 - 検査: null / 幅高さ 0 / row_bytes 不足 / 深度不一致 / 整列（16bpp: 2byte, 32bpp: 4byte）/
   別名 / オーバーフロー。panic は `catch_unwind` で捕捉し `AcStatus_Panic`（FFI境界を越えない）。
 - グローバル可変状態なし。全公開関数は複数スレッドからの同時呼び出し安全（並行実行試験で検証）。
-- ホスト側のステータス→`PF_Err` 写像: `Ok → PF_Err_NONE`、`NullArgument / InvalidGeometry /
-  BufferTooSmall / Misaligned / Aliased / Overflow / UnsupportedDepth / Panic / Internal → PF_Err_INTERNAL`。
+- ホスト側のステータス→`PF_Err` 写像（AE SDK の PF_Err enum に PF_Err_INTERNAL は存在しないため
+  次のとおり定義する）: `Ok → PF_Err_NONE`、
+  `NullArgument / InvalidGeometry / BufferTooSmall / Overflow → PF_Err_OUT_OF_MEMORY`、
+  `UnsupportedDepth / Misaligned / Aliased / Panic / Internal → PF_Err_INTERNAL_STRUCT_DAMAGED`。
 
 ## 6. カーネル数理仕様（旧実装からの抽出・ビット互換）
 
