@@ -217,6 +217,15 @@ Linux x86_64 で Rust `f32::sin/cos/floor` と C `sinf/cosf/floorf` の bit一�
 - alpha 加算合成は入力 alpha を上回り得る（`accumA` の clamp は maxC のみ）。
 - RGB が全寄与ゼロの場合 `(0,0,0,0)` 出力（bestPixel 未選択時）。
 - 16bpp の `PF_MAX_CHAN16 = 32768` スケール維持。
+- **旧iterate 行範囲の誤り（独立レビュー M-1・既知事象）**: 旧 `Render` は
+  `Iterate*Suite1()->iterate(in_data, 0, outputP->width, ...)` と
+  **出力の幅を行範囲として**渡していた。`out_h > out_w` の縦長出力では
+  幅以上の行が未描画のまま残る。**本候補は全行を描画する（新挙動を正として採用）**。
+  goldenの `d8_tall_output` ケースがこの差を反例として固定する:
+  `expected.raw` = 全行描画（候補の挙動・byte一致）、`legacy_range.raw` =
+  旧挙動の残置状態（幅以上の行が初期値のまま = harnessでは 0x5A センチネル）。
+  該当行の旧実装がAEホスト上で何を残すかはAEのバッファ初期化に依存するため、
+  期待値の定義は別Issueで行う（**追跡先: Issue番号は監督が後で記入**）。
 
 ### 8.2 出力バッファと入力バッファの関係
 

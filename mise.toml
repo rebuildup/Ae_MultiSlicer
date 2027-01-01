@@ -40,7 +40,7 @@ if [ ! -f core/Cargo.toml ]; then
   echo "core/ workspace not present yet (added by the Issue #6 PR); nothing to run."
   exit 0
 fi
-cd core && cargo fmt --check && cargo clippy -- -D warnings && cargo test --workspace && cargo test --workspace --release
+cd core && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --workspace && cargo test --workspace --release
 """
 
 # ---------------------------------------------------------------------------

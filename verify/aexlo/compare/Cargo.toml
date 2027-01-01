@@ -6,16 +6,20 @@ description = "Old-vs-candidate binary comparison driver via aexlo (win x64 / ma
 license = "MIT"
 publish = false
 
-# NOT part of the core workspace on purpose: aexlo targets Windows x64 /
-# macOS arm64 only and this driver is executed solely by
-# .github/workflows/verify.yml (workflow_dispatch). This environment
-# (Linux x86_64) cannot compile or run it: NOT_RUN (ADR-0003 §b).
+# NOT part of the core workspace on purpose: aexlo executes on Windows x64 /
+# macOS arm64 only and this driver runs solely via the verification entry
+# points. This environment (Linux x86_64) can `cargo check` it but not run
+# it: execution stays NOT_RUN (ADR-0003 §b).
 #
-# aexlo is under heavy development; when the workflow_dispatch job first
-# runs, adjust this pin to the aexlo release current at that time and adapt
-# the API calls if needed (the driver is intentionally small).
+# Cross-product ruling: aexlo is pinned to the crates.io release "=0.4.0"
+# (git tag v0.4.0 = d2cb2cf). 0.4.0 cargo-checks on linux,
+# aarch64-apple-darwin and x86_64-pc-windows-msvc; the 0.1.0 E0308
+# (PF_Err_NONE type mismatch in after-effects-sys) was linux-only and is
+# fixed since 0.2.0. No fork/patch. Cargo.lock is committed; CI runs
+# `cargo check --locked`. Old and candidate binaries are compared under the
+# SAME aexlo version, so host differences do not leak into the comparison.
 [dependencies]
-aexlo = "0.1"
+aexlo = "=0.4.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

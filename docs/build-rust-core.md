@@ -8,7 +8,7 @@
 
 | ホスト | staticlib | 生成方法 |
 | --- | --- | --- |
-| Windows (MSVC x64) | `core/target/release/render_ffi.lib` | `Win/MultiSlicer.vcxproj` の `BuildRustCore` MSBuild ターゲット（`cargo build --release --manifest-path ..\core\Cargo.toml`） |
+| Windows (MSVC x64) | `core/target/release/render_ffi.lib` | `Win/MultiSlicer.vcxproj` の `BuildRustCore` MSBuild ターゲット（`cargo build --release --manifest-path ..\core\Cargo.toml`）。**Win ARM64 構成は対象外**: PiPL（`MultiSlicerPiPL.r`）に Win ARM64 用の Code entry が存在しないため（`CodeWin64X86` のみ。SUPERVISION §5.6 対応） |
 | macOS (arm64 + x86_64) | `core/target/universal/release/librender_ffi.a` | `project.yml`（XcodeGen 正本）の pre-build phase から `scripts/build-rust-core.sh` 実行（両ターゲットを cargo build し `lipo` で結合） |
 
 どちらのビルド定義も `core/` が無い場合（`Condition="Exists('..\core\Cargo.toml')"` /

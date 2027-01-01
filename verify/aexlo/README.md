@@ -47,9 +47,18 @@ cargo run --release -- aexlo_compare compare \
 
 ## 注意
 
-- aexlo は under heavy development。初回実行時に Cargo.toml の `aexlo` ピンを
-  当時の版に合わせ、API 差分があれば本ドライバを追従させる（小さく保っているのはそのため）。
-- 本ドライバは **レビュー済み・未compile検証**（Linux では aexlo がビルド不能）。
-  verify.yml の初回 workflow_dispatch 実行時に compile 検証が行われる。
+- **aexlo は crates.io の `=0.4.0`（git tag v0.4.0 = d2cb2cf）に pin**（横断裁定）。
+  Cargo.lock をcommit済みで CI は `cargo check --locked` で検証する。
+  0.1.0 の E0308（after-effects-sys の PF_Err_NONE 型不一致）は Linux 限定で
+  0.2.0 で解消済み、0.4.0 は linux / aarch64-apple-darwin / x86_64-pc-windows-msvc
+  で cargo check 通過。fork/patch 不要。0.4.0 の breaking変更
+  （World Transform合成のAE実機一致化・stub callback の PF_Err_INVALID_CALLBACK 化）
+  に合わせてドライバは `Host::get().load → set_render_size → set_input_layer
+  (from_fn/Pixel::from_rgba) → render_frame → read_output` パターンで実装済み
+  （aexlo examples/sdk_noise 準拠）。
+- **compile検証**: `cargo check --locked`（Linux可・core.yml の push/PR jobで実行）。
+  **実行（win/mac）は SDK token 更新後の verify.yml dispatch まで NOT_RUN**。
+- 旧SHA版と候補版は同一 aexlo 版で比較するため host差は混入しない。
+  金比較ファイルは aexlo 版変更時に作り直すこと。
 - AE 実機との差（aexlo のエミレーション差）は層c（ae-a8n）で切分ける。
   aexlo 比較で OK でも実AE検証を代替しない。

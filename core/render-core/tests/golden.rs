@@ -142,6 +142,64 @@ fn comparison_report_matches_committed() {
     }
 }
 
+/// M-1 negative example (contract §8.1): the legacy Render passed the output
+/// WIDTH as the iterate row range, so on tall outputs (out_h > out_w) the
+/// rows at and above the width were never rendered. The candidate renders
+/// every row. The tall golden case pins both sides: `expected.raw` is the
+/// full-range render (the candidate behavior, byte-exact) and
+/// `legacy_range.raw` records what the legacy range semantics leave behind.
+#[test]
+fn tall_output_legacy_range_defect_is_pinned() {
+    let manifest = load_manifest();
+    let entry = manifest
+        .cases
+        .iter()
+        .find(|c| c.case == "d8_tall_output")
+        .expect("tall case present");
+    assert!(
+        entry.out_height > entry.out_width,
+        "case must be tall (out_h > out_w), got {}x{}",
+        entry.out_width,
+        entry.out_height
+    );
+
+    let dir = common::golden_dir();
+    let actual = render_case(entry);
+    let expected = std::fs::read(dir.join(&entry.expected)).unwrap();
+    let legacy_rel = entry.legacy_range.as_ref().expect("legacy_range recorded");
+    let legacy = std::fs::read(dir.join(legacy_rel)).unwrap();
+
+    // provenance
+    assert_eq!(
+        sha256_hex(&legacy),
+        entry.sha256_legacy_range.as_deref().unwrap(),
+        "legacy_range sha mismatch"
+    );
+
+    // the candidate output is the full-range render, byte-exact
+    assert_eq!(&actual, &expected, "candidate must render every row");
+
+    // the legacy-range render is bit-identical on the rows it covered...
+    let legacy_rows = entry.out_width.min(entry.out_height) as usize;
+    for y in 0..legacy_rows {
+        let a = &legacy[y * entry.out_stride..(y + 1) * entry.out_stride];
+        let b = &expected[y * entry.out_stride..(y + 1) * entry.out_stride];
+        assert_eq!(a, b, "row {y} below the legacy range limit must match");
+    }
+    // ...and leaves every row at and above the width completely untouched
+    // (still the 0x5A harness sentinel): the recorded defect.
+    for y in legacy_rows..entry.out_height as usize {
+        for b in &legacy[y * entry.out_stride..(y + 1) * entry.out_stride] {
+            assert_eq!(*b, 0x5A, "legacy must leave row {y} untouched");
+        }
+    }
+    // the defect is real: legacy and expected differ on the residual rows
+    assert_ne!(
+        &legacy[legacy_rows * entry.out_stride..],
+        &expected[legacy_rows * entry.out_stride..]
+    );
+}
+
 /// Negative control: the comparator must flag a single flipped pixel byte.
 #[test]
 fn comparator_detects_single_byte_mutation() {

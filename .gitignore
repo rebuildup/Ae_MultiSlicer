@@ -441,6 +441,9 @@ tmp/
 core/target/
 core/**/target/
 
+# aexlo comparison driver (Issue #6)
+verify/aexlo/compare/target/
+
 # Ref harness / scratch outputs (house rule: temp files live in .tmp/)
 .tmp/
 ref/harness

@@ -46,13 +46,14 @@ pub const CASES: &[Case] = &[
 impl Case {
     /// Input layer content: deterministic pattern including transparent rows
     /// and hard vertical edges (same generator family as ref/harness.cpp).
+    /// Returns RGBA byte order (aexlo `Pixel::from_rgba`).
     pub fn input_pixel(&self, x: u32, y: u32, state: &mut u32) -> [u8; 4] {
         *state = state
             .wrapping_mul(1664525)
             .wrapping_add(1013904223);
         let v = *state;
         let mut r = (v & 0xFF) as u8;
-        let g = ((v >> 8) & 0xFF) as u8;
+        let mut g = ((v >> 8) & 0xFF) as u8;
         let mut b = ((v >> 16) & 0xFF) as u8;
         let mut a = ((v >> 24) & 0xFF) as u8;
         if ((x ^ y) & 1) == 0 {
@@ -68,6 +69,6 @@ impl Case {
             g ^= 0xC0;
             b ^= 0xC0;
         }
-        [a, r, g, b] // AE struct field order: alpha, red, green, blue
+        [r, g, b, a] // RGBA order for aexlo Pixel::from_rgba
     }
 }

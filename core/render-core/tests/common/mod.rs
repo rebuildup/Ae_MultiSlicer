@@ -53,6 +53,12 @@ pub struct CaseEntry {
     pub expected: String,
     pub sha256_input: String,
     pub sha256_expected: String,
+    /// Present only for the tall-output case (contract §8.1 / M-1): the
+    /// legacy iterate row-range render, recorded as the negative example.
+    #[serde(default)]
+    pub legacy_range: Option<String>,
+    #[serde(default)]
+    pub sha256_legacy_range: Option<String>,
 }
 
 #[derive(serde::Deserialize, Clone)]

@@ -70,6 +70,12 @@ jobs:
         if: steps.core.outputs.present == 'true'
         run: make -C ref check
 
+      # aexlo comparison driver compile check (cross-product ruling: aexlo
+      # =0.4.0 supports cargo check on Linux; execution stays win/mac only).
+      - name: aexlo driver cargo check (--locked)
+        if: steps.core.outputs.present == 'true'
+        run: cargo check --locked --manifest-path verify/aexlo/compare/Cargo.toml
+
   # Heavy benches run above as the dispatch-gated `bench` job; the aexlo
   # old-vs-new binary comparison runs via workflow_dispatch in verify.yml
   # (ADR-0003). Neither runs on every push.
@@ -111,14 +117,10 @@ jobs:
       - name: Collect results
         run: bun scripts/collect-bench.mjs
 
-      - name: Commit results
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add verify/bench/*.json
-          if git diff --cached --quiet; then
-            echo "no bench result changes to commit"
-          else
-            git commit -m "bench: record CI runner old-vs-new results [skip ci]"
-            git push
-          fi
+      # Ruling: no bot pushes to the branch. The agent reads the artifact
+      # and commits the results (same procedure as the other products).
+      - name: Upload bench results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: verify/bench/*.json

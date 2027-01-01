@@ -86,6 +86,27 @@
       "max_abs_err": 0.0,
       "diff_pixels": 0,
       "nonfinite": 0
+    },
+    {
+      "case": "d8_tall_output",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d16_neg_shift_rot",
+      "depth": 16,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d16_rot_seed",
+      "depth": 16,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
     }
   ]
 }

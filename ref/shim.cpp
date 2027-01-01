@@ -167,9 +167,16 @@ static size_t pixel_size(uint8_t depth) {
   }
 }
 
-extern "C" AcStatus multislicer_ref_render_frame(const AcParams *params,
-                                                const AcBuffer *input,
-                                                AcBuffer *output) {
+// Row-limited variant used by the golden generator to record the LEGACY
+// iterate row-range semantics (contract §8.1, known defect M-1): the legacy
+// Render passed `outputP->width` as the iterate row range, so on tall
+// outputs (out_h > out_w) the rows at and above the width were never
+// rendered. Pass `row_limit = min(height, width)` to reproduce that; pass
+// the full height for the fixed behavior.
+extern "C" AcStatus multislicer_ref_render_frame_rows(const AcParams *params,
+                                                      const AcBuffer *input,
+                                                      AcBuffer *output,
+                                                      long row_limit) {
   if (params == nullptr || input == nullptr || output == nullptr ||
       input->ptr == nullptr || output->ptr == nullptr) {
     return AcStatus_NullArgument;
@@ -246,8 +253,9 @@ extern "C" AcStatus multislicer_ref_render_frame(const AcParams *params,
   const A_long outW = (A_long)output->geom.width;
   const A_long outH = (A_long)output->geom.height;
   const size_t rowBytes = output->geom.row_bytes;
+  const A_long rowLimit = (row_limit < outH) ? row_limit : outH;
 
-  for (A_long y = 0; y < outH; y++) {
+  for (A_long y = 0; y < rowLimit; y++) {
     for (A_long x = 0; x < outW; x++) {
       char *row = reinterpret_cast<char *>(output->ptr) + (size_t)y * rowBytes;
       switch (input->depth) {
@@ -273,6 +281,14 @@ extern "C" AcStatus multislicer_ref_render_frame(const AcParams *params,
   free(segments);
   free(divPoints);
   return AcStatus_Ok;
+}
+
+// Full-range render (the candidate behavior: every output row).
+extern "C" AcStatus multislicer_ref_render_frame(const AcParams *params,
+                                                const AcBuffer *input,
+                                                AcBuffer *output) {
+  return multislicer_ref_render_frame_rows(
+      params, input, output, (long)output->geom.height);
 }
 
 // Exposed for the golden generator's RNG fixture (harness.cpp): the VERBATIM

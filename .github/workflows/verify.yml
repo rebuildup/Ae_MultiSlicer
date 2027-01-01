@@ -48,20 +48,19 @@ jobs:
           unzip -q sdk.zip -d sdk
         shell: bash
 
-      - name: Build OLD binary (baseline SHA)
+      # TEMPLATE steps: the actual plugin builds are platform-specific.
+      # Fill them per docs/build-rust-core.md and docs/macos-sdk.md when
+      # the SDK token is refreshed; until then these runs are NOT_RUN.
+      - name: Build OLD binary (template — see docs/macos-sdk.md)
         run: |
-          git worktree add ../old c5bf994b6de6f562564037aed00902ef50e51fd7
-          # build the legacy binary from the worktree with the local SDK
-          # (platform-specific: scripts/ae-macos.sh on macOS, Win/ solution
-          # build on Windows)
-          echo "TODO: legacy build step — completed when the token is live"
+          echo "TEMPLATE: build the baseline c5bf994 binary (macOS: scripts/ae-macos.sh build Release with the AE SDK 25.6 per docs/macos-sdk.md; Windows: Win/MultiSlicer.sln msbuild). NOT_RUN until the SDK token is refreshed."
+          exit 1
         shell: bash
 
-      - name: Build CANDIDATE binary (HEAD)
+      - name: Build CANDIDATE binary (template — see docs/build-rust-core.md)
         run: |
-          scripts/build-rust-core.sh
-          # platform-specific plugin build (same entry points as above)
-          echo "TODO: candidate build step — completed when the token is live"
+          echo "TEMPLATE: build the HEAD binary (scripts/build-rust-core.sh then the platform plugin build per docs/build-rust-core.md). NOT_RUN until the SDK token is refreshed."
+          exit 1
         shell: bash
 
       - name: Run aexlo comparison driver
