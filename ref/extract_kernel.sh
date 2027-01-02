@@ -3,7 +3,7 @@
 #
 # The extracts are byte-for-byte copies of the legacy render kernel. The
 # source of truth is the baseline commit recorded in
-# docs/spec/render-core-contract.md (c5bf994b6de6f562564037aed00902ef50e51fd7).
+# docs/render-core-contract.md (c5bf994b6de6f562564037aed00902ef50e51fd7).
 # The host-layer refactor in the Issue #6 PR removes the kernel from
 # MultiSlicer.cpp, so this script reads the file at a given revision.
 #

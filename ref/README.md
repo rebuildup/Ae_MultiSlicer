@@ -3,7 +3,7 @@
 旧 `MultiSlicer.cpp`（baseline `c5bf994b6de6f562564037aed00902ef50e51fd7`）の
 描画カーネルを **改変なしで** compile・実行し、golden（`verify/golden/`）を生成する
 参照実装。Rust core はこの出力と bit単位で等価であることを試験される
-（`docs/spec/render-core-contract.md` §7）。
+（`docs/render-core-contract.md` §7）。
 
 ## 構成
 
@@ -12,7 +12,7 @@
 | `extract_kernel.sh` | baseline から旧カーネルを **verbatim 抽出** し、コミット済み抽出物との一致を検証する（`--write` で再生成） |
 | `multislicer_kernel.inc` | `MultiSlicer.cpp` lines 41-48 + 202-643 の verbatim 抽出（CLAMP・GetRandomValue・サンプラ・ComputeShiftedSourceCoords・RotatePoint・FindSliceIndex・ProcessMultiSliceT・Iterate8/16Callback・CalculateDivisionPoints・InitializeSliceSegments） |
 | `ae_stub/kernel_defs.inc` | `MultiSlicer.h` lines 57-155 の verbatim 抽出（定数・SliceSegment・SliceContext） |
-| `ae_stub/ae_types.h` | AE SDK 型の最小stub（本物ではない。値は公開SDK定義と照合済み） |
+| `ae_stub/sdk_types.h` | AE SDK 型の最小stub（本物ではない。値は公開SDK定義と照合済み） |
 | `shim.cpp` | 旧カーネルを共通C ABI（`multislicer_render_frame` と同じ署名の `multislicer_ref_render_frame`）の背後で駆動する。**32bpp 拡張インスタンスを含む（旧実装に存在しない経路・契約§6.6・改変点はファイル内に明記）** |
 | `harness.cpp` | 固定入力生成・FrameSetup エミュレーション・ホスト側単位変換のエミュレーション・2回描画による反復ばらつき計測・raw dump + manifest.json 生成 |
 | `sha256.{h,cpp}` | manifest 用の最小 SHA-256（FIPS 180-4。harness 専用） |
@@ -37,7 +37,7 @@ AE suite 依存を以下のように stub 置換した（それ以外の数理�
 
 | 旧実装の呼び出し | ref での代替 |
 | --- | --- |
-| `PF_Err` / `AEGP_SuiteHandler suites(in_data->pica_basicP)` | `ae_stub/ae_types.h` の enum 値（未使用パス） |
+| `PF_Err` / `AEGP_SuiteHandler suites(in_data->pica_basicP)` | `ae_stub/sdk_types.h` の enum 値（未使用パス） |
 | `suites.HandleSuite1()->host_new_handle` / `host_dispose_handle` | `malloc` / `free`（同一サイズ・同一寿命。PF_Handle はポインタのポインタだがカーネルは `segments`/`divPoints` 実体のみ使用） |
 | `suites.Iterate8Suite1()/Iterate16Suite1()->iterate` | shim 内の二重ループ（x: 0..out_width, y: 0..out_height、pix_fn に `(x, y, NULL, out_pixel)` を渡す）。**注: 旧実装は第3引数に行範囲として出力の「幅」を渡しており**、縦長出力（out_h > out_w）では幅以上の行が未描画になった（既知の欠陥、契約§8.1参照）。shimは全行を描画する（候補と同一の新挙動）。縦長ケース `d8_tall_output` のみ `legacy_range.raw` として旧挙動の残置状態も dump して固定している（`multislicer_ref_render_frame_rows` で row_limit を指定） |
 | `suites.WorldTransformSuite1()->copy_hq`（早期終了経路） | harness/caller 側の責務（カーネル対象外。契約§6.1） |
@@ -85,7 +85,7 @@ Issue #6 固有条件の網羅（固定seed/別seed・最少/多数分割・回�
 
 ## rng/angles 表の限界
 
-`rng_ref.bin`（seed 0..100 × index 0..2048）と `angles_ref.bin`（-1080..1080度）は
+`reference.bin`（seed 0..100 × index 0..2048）と `angles_ref.bin`（-1080..1080度）は
 **隅の値のみを直接照合**する。`CalculateDivisionPoints` が呼ぶ
 `i * 3779 + 2971`（i<1000 → 最大 3,779,000 超）や `dirSeed/factorSeed`
 （最大 0x7FFF）の全呼び出し点をこの表が直接カバーするわけではない。
@@ -97,5 +97,5 @@ Issue #6 固有条件の網羅（固定seed/別seed・最少/多数分割・回�
 - `verify/golden/cases/<case>/{input,expected}.raw` — 生バッファダンプ（余白込み）
 - `verify/golden/manifest.json` — 寸法・stride・origin・sha256・パラメータ・
   `iteration_variance`（2回描画の memcmp 差分 = 0 の証跡）
-- `verify/golden/rng/rng_ref.bin` — seed 0..100 × index 0..2048 の GetRandomValue 表
+- `verify/golden/rng/reference.bin` — seed 0..100 × index 0..2048 の GetRandomValue 表
 - `verify/golden/rng/angles_ref.bin` — -1080..1080 度の (angleRad, cosf, sinf) 表

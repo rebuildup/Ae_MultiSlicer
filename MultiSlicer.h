@@ -66,10 +66,10 @@ typedef unsigned short PixelType;
 
 // Sampling and coordinate constants
 // The RNG, division-point, segment and sampling constants now live in the
-// Rust render core (core/render-core/src/lib.rs); the verbatim legacy
+// Rust render core (crates/render-core/src/lib.rs); the verbatim legacy
 // values are preserved in ref/ae_stub/kernel_defs.inc for the reference
 // harness. FIXED_POINT_SCALE stays here: the host does the anchor
-// fixed-point conversion (docs/spec/render-core-contract.md S6.1).
+// fixed-point conversion (docs/render-core-contract.md S6.1).
 #define FIXED_POINT_SCALE 65536.0f
 
 enum {
@@ -93,9 +93,9 @@ enum {
 };
 
 // The slice segment/context types moved to the Rust render core together
-// with the pixel kernel (docs/spec/render-core-contract.md). The host talks
-// to the core through AcParams/AcBuffer (core/render-ffi/include/
-// multislicer_render.h).
+// with the pixel kernel (docs/render-core-contract.md). The host talks
+// to the core through AcParams/AcBuffer (crates/render-ffi/
+// ac_abi.h).
 
 extern "C" {
 DllExport PF_Err EffectMain(PF_Cmd cmd, PF_InData *in_data,

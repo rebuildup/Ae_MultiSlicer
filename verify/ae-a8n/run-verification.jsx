@@ -51,7 +51,7 @@
     }
 
     try {
-        var proj = app.open(new File(app.project.file ? app.project.file.fsName : ""));
+        app.open(new File(app.project.file ? app.project.file.fsName : ""));
         report.opened_project = app.project.file !== null ? app.project.file.fsName : "(untitled)";
 
         var comp = null;
@@ -87,7 +87,6 @@
             setParam(fx, 1, cs[1]);  // Shift
             setParam(fx, 2, cs[2]);  // Width
             setParam(fx, 3, cs[3]);  // Number of Slices
-            var anchor = fx.property(4).value; // [x, y] as point
             fx.property(4).setValue([cs[4], cs[5]]);
             setParam(fx, 5, cs[6]);  // Angle (degrees)
             setParam(fx, 6, cs[7]);  // Seed

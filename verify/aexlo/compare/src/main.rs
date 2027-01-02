@@ -109,7 +109,7 @@ fn render_case(plugin_path: &str, case: &Case) -> Result<Vec<u8>, (String, Strin
         }
     }
 
-    // parameter indices follow the contract (docs/spec/render-core-contract.md §2)
+    // parameter indices follow the contract (docs/render-core-contract.md §2)
     fx.set_param(1, ParamValue::Float(case.shift as f64))
         .map_err(|e| ("PARAM_FAILURE".to_string(), format!("{e}")))?;
     fx.set_param(2, ParamValue::Float(case.width_raw as f64))

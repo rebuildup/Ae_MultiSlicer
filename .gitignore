@@ -375,9 +375,9 @@ MultiSlicer.aex
 # Build generated
 DerivedData/
 build/
-*.xcodeproj/xcuserdata/
-*.xcodeproj/project.xcworkspace/xcuserdata/
-*.xcworkspace/xcuserdata/
+**/*.xcodeproj/xcuserdata/
+**/*.xcodeproj/project.xcworkspace/xcuserdata/
+**/*.xcworkspace/xcuserdata/
 
 # Xcode managed files
 *.xccheckout
@@ -435,11 +435,12 @@ tmp/
 # XcodeGen project and host-specific local paths
 /MultiSlicer.xcodeproj/
 /build/
-/.env.local
+.env
+.env.*
 
 # Rust core workspace (Issue #6)
-core/target/
-core/**/target/
+crates/target/
+crates/**/target/
 
 # aexlo comparison driver (Issue #6)
 verify/aexlo/compare/target/

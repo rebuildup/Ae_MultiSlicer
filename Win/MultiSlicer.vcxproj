@@ -146,7 +146,7 @@
       </DataExecutionPrevention>
       <ImportLibrary>$(IntDir)/$(TargetName).lib</ImportLibrary>
       <TargetMachine>MachineX64</TargetMachine>
-      <AdditionalLibraryDirectories>..\core\target\release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\crates\target\release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>render_ffi.lib;ws2_32.lib;userenv.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Bscmake>
@@ -205,7 +205,7 @@
       </DataExecutionPrevention>
       <ImportLibrary>$(IntDir)/$(TargetName).lib</ImportLibrary>
       <TargetMachine>MachineX64</TargetMachine>
-      <AdditionalLibraryDirectories>..\core\target\release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>..\crates\target\release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>render_ffi.lib;ws2_32.lib;userenv.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Bscmake>
@@ -388,9 +388,9 @@ cl /D "MSWindows" /EP $(IntDir)%(Filename).rrc &gt;               "$(ProjectDir)
   <!-- Issue #6: build the Rust render core (staticlib) before the C++
        plugin build. Reviewed, not compile-verified in this environment
        (no Windows host / AE SDK). See docs/build-rust-core.md. -->
-  <Target Name="BuildRustCore" BeforeTargets="PrepareForBuild" Condition="Exists('..\core\Cargo.toml')">
+  <Target Name="BuildRustCore" BeforeTargets="PrepareForBuild" Condition="Exists('..\crates\Cargo.toml')">
     <Message Importance="high" Text="Building Rust render core (release staticlib)..." />
-    <Exec Command="cargo build --release --manifest-path ..\core\Cargo.toml" />
+    <Exec Command="cargo build --release --manifest-path ..\crates\Cargo.toml" />
   </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

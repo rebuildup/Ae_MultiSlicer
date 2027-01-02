@@ -10,7 +10,7 @@
 # Invariants this script exists to keep:
 #
 #   * The Adobe SDK is referenced from outside the repository. Nothing is copied.
-#   * `project.yml` is the source of truth for build settings; the generated
+#   * `.config/xcodegen.json` is the source of truth for build settings; the generated
 #     .xcodeproj is an artifact.
 #   * Building and verifying never touch the After Effects installation.
 #   * Installing is explicit, backs up whatever it replaces, and re-signs after
@@ -56,10 +56,10 @@ resolve_sdk() {
   if [[ -n "${AE_SDK_ROOT:-}" ]]; then
     value="$AE_SDK_ROOT"
   elif [[ -f "$root/.env.local" ]]; then
-    value="$(_first_value "$root/.env.local" || true)"
+    value="$(_first_value "$root/.env.local")" || value=""
   elif [[ -n "${AE_SDK_ROOT_FILE:-}" ]]; then
     [[ -f "$AE_SDK_ROOT_FILE" ]] || die "AE_SDK_ROOT_FILE is not a file: $AE_SDK_ROOT_FILE"
-    value="$(_first_value "$AE_SDK_ROOT_FILE" || true)"
+    value="$(_first_value "$AE_SDK_ROOT_FILE")" || value=""
   fi
 
   if [[ -n "$value" ]]; then
@@ -97,7 +97,7 @@ Set AE_SDK_ROOT, or write the absolute SDK path to $root/.env.local:
 
 pipl_source() {
   local f
-  f="$(find "$root" -maxdepth 2 -name '*PiPL.r' -not -path '*/build/*' -print -quit 2>/dev/null || true)"
+  f="$(find "$root" -maxdepth 2 -name '*PiPL.r' -not -path '*/build/*' -print -quit 2>/dev/null)" || f=""
   [[ -n "$f" ]] || die "No PiPL resource source found at the repository root"
   printf '%s\n' "$f"
 }
@@ -116,7 +116,7 @@ do_generate() {
   export AE_SDK_ROOT="$(resolve_sdk)"
   command -v xcodegen >/dev/null 2>&1 ||
     die "xcodegen not found. Run 'mise install' (mise puts it on PATH for tasks)."
-  xcodegen generate --spec "$root/project.yml" --project "$root"
+  xcodegen generate --spec "$root/.config/xcodegen.json" --project "$root"
 }
 
 do_build() {
@@ -143,7 +143,7 @@ do_build() {
   printf 'Built %s -> %s\n' "$configuration" "$bundle"
 }
 
-_plist() { /usr/libexec/PlistBuddy -c "Print $1" "$bundle/Contents/Info.plist" 2>/dev/null || true; }
+_plist() { /usr/libexec/PlistBuddy -c "Print $1" "$bundle/Contents/Info.plist" 2>/dev/null || printf ''; }
 
 do_verify() {
   [[ -d "$bundle" ]] || die "Missing $bundle. Run 'mise run build${configuration:+ }' first."
@@ -160,9 +160,9 @@ do_verify() {
   printf 'Verifying %s (%s, kind=%s)\n\n' "$AE_PLUGIN_NAME" "$configuration" "$AE_PLUGIN_KIND"
 
   # -- layout -------------------------------------------------------------
-  must test -f "$plist"    || true
-  must test -f "$binary"   || true
-  must test -s "$rsrc"     || true
+  must test -f "$plist"
+  must test -f "$binary"
+  must test -s "$rsrc"
   [[ -f "$plist" && -f "$binary" ]] || {
     printf 'verify: bundle is incomplete; aborting further checks\n' >&2
     exit 1
@@ -213,7 +213,7 @@ do_verify() {
 
   # -- symbols ------------------------------------------------------------
   local symbols
-  symbols="$(nm -gU "$binary" 2>/dev/null || true)"
+  symbols="$(nm -gU "$binary" 2>/dev/null)" || symbols=""
 
   if [[ "$AE_PLUGIN_KIND" == aegp ]]; then
     if grep -Eq '_EntryPointFunc$' <<<"$symbols"; then
@@ -525,7 +525,7 @@ PY
   fi
 
   local siginfo
-  siginfo="$(codesign -dv "$bundle" 2>&1 || true)"
+  siginfo="$(codesign -dv "$bundle" 2>&1)" || siginfo=""
   if grep -q 'Signature=adhoc' <<<"$siginfo"; then
     ok "ad-hoc signed, as expected for local development"
   else
@@ -538,7 +538,7 @@ PY
   # leading tab keeps only real dependency lines; dropping just the first line
   # would leave the second architecture's header and look like a /Users link.
   local deps
-  deps="$(otool -L "$binary" | grep -E '^[[:space:]]' || true)"
+  deps="$(otool -L "$binary" | grep -E '^[[:space:]]')" || deps=""
   if grep -q '^[[:space:]]*/Users/' <<<"$deps"; then
     bad "links an absolute /Users path; the bundle will not load on another machine"
   else
@@ -636,7 +636,7 @@ Usage: scripts/ae-macos.sh <action> [Debug|Release]
 
   sdk-path    print the resolved Adobe After Effects SDK path
   info        print the plug-in identity declared in the PiPL
-  generate    regenerate $AE_PLUGIN_NAME.xcodeproj from project.yml
+  generate    regenerate $AE_PLUGIN_NAME.xcodeproj from .config/xcodegen.json
   build       compile into build/<configuration>/
   verify      check the built bundle (layout, PiPL, symbols, flags, signature)
   install     verify, then install into the per-user AE plug-in folder

@@ -1,13 +1,13 @@
 // Golden generator driver for the MultiSlicer reference harness.
 //
-// Builds the fixed inputs defined in docs/spec/render-core-contract.md and
+// Builds the fixed inputs defined in docs/render-core-contract.md and
 // ref/README.md, renders them through the VERBATIM legacy kernel
 // (multislicer_ref_render_frame in shim.cpp), and dumps:
 //
 //   verify/golden/cases/<case>/input.raw      raw input buffer (with padding)
 //   verify/golden/cases/<case>/expected.raw  raw expected output (with padding)
 //   verify/golden/manifest.json              per-case provenance + sha256
-//   verify/golden/rng/rng_ref.bin            GetRandomValue table (bit-exact ref)
+//   verify/golden/rng/reference.bin            GetRandomValue table (bit-exact ref)
 //   verify/golden/rng/angles_ref.bin         angle cos/sin table (bit-exact ref)
 //
 // Every case is rendered TWICE into independent buffers and compared with
@@ -17,9 +17,9 @@
 // Entry points: `make -C ref golden` (write to verify/golden) and
 // `make -C ref check-golden` (regenerate into .tmp and byte-compare).
 
-#include "ae_stub/ae_types.h"
+#include "ae_stub/sdk_types.h"
 
-#include "multislicer_render.h"
+#include "ac_abi.h"
 #include "sha256.h"
 
 #include "ae_stub/kernel_defs.inc" // verbatim constants (FrameSetup thresholds)
@@ -397,7 +397,7 @@ int main(int argc, char **argv) {
         table.push_back(ref_GetRandomValue(seed, idx));
       }
     }
-    write_all(rng_dir + "/rng_ref.bin", table.data(),
+    write_all(rng_dir + "/reference.bin", table.data(),
               table.size() * sizeof(float));
   }
   // --- angle fixture: angleRad (double-literal path) + cosf/sinf per degree.
