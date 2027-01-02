@@ -4,10 +4,10 @@
 
 mod support;
 
-use support::{load_manifest, render_case, CaseEntry};
 use render_core::buffer::{InBuffer, OutBuffer};
 use render_core::{Depth, Params};
 use std::sync::Arc;
+use support::{load_manifest, render_case, CaseEntry};
 
 fn render_into(entry: &CaseEntry, input: &[u8], params: &Params, out: &mut [u8]) {
     let depth = Depth::from_code(entry.depth).unwrap();

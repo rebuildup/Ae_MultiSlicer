@@ -3,9 +3,9 @@
 
 mod support;
 
-use support::load_manifest;
 use render_core::buffer::{BufferError, InBuffer, OutBuffer};
 use render_core::{Depth, Params};
+use support::load_manifest;
 
 fn sample_params(origin_x: f32, origin_y: f32) -> Params {
     Params {

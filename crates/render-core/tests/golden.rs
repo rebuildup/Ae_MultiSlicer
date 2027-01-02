@@ -6,9 +6,9 @@
 
 mod support;
 
-use support::{assert_padding_untouched, compare_stats, load_manifest, render_case, sha256_hex};
 use render_core::{rng::get_random_value, Depth, PF_RAD_PER_DEGREE};
 use std::path::PathBuf;
+use support::{assert_padding_untouched, compare_stats, load_manifest, render_case, sha256_hex};
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct ReportEntry {

@@ -5,9 +5,9 @@
 
 mod support;
 
-use support::load_manifest;
 use render_core::buffer::{BufferError, InBuffer, OutBuffer};
 use render_core::{Depth, KernelError, Params};
+use support::load_manifest;
 
 fn base_params() -> Params {
     Params {
