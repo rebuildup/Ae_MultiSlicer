@@ -27,7 +27,7 @@ if [ ! -f "$CORE_MANIFEST" ]; then
 fi
 
 if [ "$(uname -s)" = "Darwin" ]; then
-  rustup target add --quiet aarch64-apple-darwin x86_64-apple-darwin
+  rustup target add aarch64-apple-darwin x86_64-apple-darwin
   cargo build --release --manifest-path "$CORE_MANIFEST" --target aarch64-apple-darwin
   cargo build --release --manifest-path "$CORE_MANIFEST" --target x86_64-apple-darwin
   mkdir -p crates/target/universal/release
