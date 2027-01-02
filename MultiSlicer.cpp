@@ -386,7 +386,9 @@ extern "C" DllExport PF_Err EffectMain(PF_Cmd cmd, PF_InData *in_data,
     break;
 
   default:
-    err = PF_Err_UNRECOGNIZED_PARAM_TYPE;
+    // Unhandled commands (e.g. PF_Cmd_SEQUENCE_SETUP, which AE always sends)
+    // must succeed; only Render/ParamsSetup report real errors. Matches the
+    // sibling products' dispatch convention.
     break;
   }
 
