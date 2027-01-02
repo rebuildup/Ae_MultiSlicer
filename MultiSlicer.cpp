@@ -36,7 +36,7 @@
 #include "MultiSlicer.h"
 // Shared C ABI of the Rust render core (single source of truth for the
 // host<->core signature; also used by ref/ and the benches).
-#include "core/render-ffi/include/multislicer_render.h"
+#include "crates/render-ffi/ac_abi.h"
 #include <math.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -180,7 +180,7 @@ static PF_Err FrameSetup(PF_InData *in_data, PF_OutData *out_data,
 // =============================================================================
 // Main render function - thin host layer: SDK calls, resource lifetimes and
 // parameter unit conversion stay here; the pixel math lives in the Rust
-// render core (core/render-ffi, C ABI per docs/spec/render-core-contract.md).
+// render core (crates/render-ffi, C ABI per docs/render-core-contract.md).
 // =============================================================================
 
 static PF_Err Render(PF_InData *in_data, PF_OutData *out_data,
@@ -271,7 +271,7 @@ static PF_Err Render(PF_InData *in_data, PF_OutData *out_data,
   centerX = MAX(0.0f, MIN(centerX, static_cast<float>(inputP->width - 1)));
   centerY = MAX(0.0f, MIN(centerY, static_cast<float>(inputP->height - 1)));
 
-  // Unit-converted kernel parameters (docs/spec/render-core-contract.md)
+  // Unit-converted kernel parameters (docs/render-core-contract.md)
   ac_params.shift_amount = shiftAmount;
   ac_params.direction = (shiftRaw >= 0.0f) ? 1 : -1;
   ac_params.width = width;

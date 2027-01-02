@@ -1,7 +1,7 @@
 <!--
   出典 / Source: rebuildup/aude-skills tag v0.21.0 (commit 1f0a4c5a33ad1a9d7294b98f1b15afc1de375df2)
   Copied verbatim from constitution/CONSTITUTION.md at that revision. Do not edit locally;
-  updates go through the skills update flow (see docs/adr/0001-aude-skills-adoption.md).
+  updates go through the skills update flow (see docs/adr/ADR-0001-aude-skills-adoption.md).
 -->
 
 # aude-skills Constitution
@@ -84,7 +84,7 @@ subject to:
 
 project utilityの具体的なtrade-offはproject evidence、goal、risk、cost、maintainability、quality、delivery contextから判断します。
 
-要求充足、既知欠陥の排除、候補間の改善、最適性は別の主張です。既存実装の内部構造は、根拠のある維持条件でない限り変更の制約にしません。比較関係は要求と制約から定め、手続きの完了・違反不在・探索終了を最適性の証明へ読み替えません。ソフトウェア全体への具体化は [system-quality](../skills/system-quality/SKILL.md) にあります。
+要求充足、既知欠陥の排除、候補間の改善、最適性は別の主張です。既存実装の内部構造は、根拠のある維持条件でない限り変更の制約にしません。比較関係は要求と制約から定め、手続きの完了・違反不在・探索終了を最適性の証明へ読み替えません。ソフトウェア全体への具体化は `system-quality` Skill にあります。
 
 ## Refinement
 

@@ -12,7 +12,7 @@
 
 CXX ?= g++
 CXXFLAGS ?= -O2 -std=c++17 -fwrapv -ffp-contract=off -Wall
-INCLUDES := -I. -I../core/render-ffi/include
+INCLUDES := -I. -I../crates/render-ffi
 GOLDEN_DIR ?= ../verify/golden
 
 HARNESS := harness
@@ -22,7 +22,7 @@ SRCS := harness.cpp shim.cpp sha256.cpp
 
 all: $(HARNESS)
 
-$(HARNESS): $(SRCS) multislicer_kernel.inc ae_stub/kernel_defs.inc ae_stub/ae_types.h sha256.h ../core/render-ffi/include/multislicer_render.h
+$(HARNESS): $(SRCS) multislicer_kernel.inc ae_stub/kernel_defs.inc ae_stub/sdk_types.h sha256.h ../crates/render-ffi/ac_abi.h
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -o $(HARNESS) $(SRCS)
 
 golden: $(HARNESS)

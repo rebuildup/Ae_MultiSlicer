@@ -11,8 +11,12 @@ name: verify
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   aexlo-compare:
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +63,7 @@ jobs:
 
       - name: Build CANDIDATE binary (template — see docs/build-rust-core.md)
         run: |
-          echo "TEMPLATE: build the HEAD binary (scripts/build-rust-core.sh then the platform plugin build per docs/build-rust-core.md). NOT_RUN until the SDK token is refreshed."
+          echo "TEMPLATE: build the HEAD binary (scripts/build_rust_core.sh then the platform plugin build per docs/build-rust-core.md). NOT_RUN until the SDK token is refreshed."
           exit 1
         shell: bash
 
@@ -89,6 +93,7 @@ jobs:
   # while core.yml is already registered.
 
   golden-reproduction:
+    timeout-minutes: 15
     # SDK-free: regenerates the golden dumps from the verbatim legacy
     # extract and byte-compares against the committed verify/golden.
     runs-on: ubuntu-latest
@@ -104,8 +109,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: cargo fmt --check
-        working-directory: core
+        working-directory: crates
       - run: cargo clippy --all-targets -- -D warnings
-        working-directory: core
+        working-directory: crates
       - run: cargo test --workspace --release
-        working-directory: core
+        working-directory: crates

@@ -17,7 +17,7 @@
 ```sh
 mise install
 mise run skills-bootstrap   # bunx skills install --frozen-lockfile（skills-lock.json から復元）
-mise run test:core           # Rust core 試験（core/ は後続PRで追加される雛形）
+mise run test:core           # Rust core 試験（crates/ は後続PRで追加される雛形）
 ```
 
 ## 作業開始の流れ

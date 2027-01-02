@@ -5,18 +5,18 @@
 // This file provides:
 //   1. the verbatim legacy kernel for 8/16bpp (unchanged),
 //   2. a depth-32 EXTENSION instance (not legacy code — the legacy plugin
-//      never receives 32bpp; see docs/spec/render-core-contract.md §6.6),
+//      never receives 32bpp; see docs/render-core-contract.md §6.6),
 //   3. `multislicer_ref_render_frame`: the same C ABI the Rust core
-//      exposes (core/render-ffi/include/multislicer_render.h), used by the
+//      exposes (crates/render-ffi/ac_abi.h), used by the
 //      golden generator and by the criterion bench (old vs new).
 //
 // Suite-call substitutions applied to the legacy Render() orchestration
 // (the extracted kernel functions themselves are unchanged) are listed in
 // ref/README.md.
 
-#include "ae_stub/ae_types.h"
+#include "ae_stub/sdk_types.h"
 
-#include "multislicer_render.h" // core/render-ffi/include (shared ABI)
+#include "ac_abi.h" // crates/render-ffi (shared ABI)
 
 #include "ae_stub/kernel_defs.inc"    // verbatim constants + structs (MultiSlicer.h)
 #include "multislicer_kernel.inc"     // verbatim kernel functions (MultiSlicer.cpp)
@@ -31,7 +31,7 @@
 // The legacy plugin does not declare PF_OutFlag2_FLOAT_COLOR_AWARE, so AE
 // never hands it a 32bpp world; there is no legacy 32bpp behavior to
 // preserve. The extension semantics are defined in
-// docs/spec/render-core-contract.md §6.6 and are the same as the 8/16
+// docs/render-core-contract.md §6.6 and are the same as the 8/16
 // template with exactly one modification:
 //
 //   MOD-1: `out->alpha = CLAMP(accumA, 0.0f, 1.0f);`

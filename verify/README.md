@@ -24,10 +24,10 @@
 ```sh
 # (a) golden 再現確認（SDK不要・どこでも実行可）
 make -C ref check
-cd core && cargo test --workspace --release   # Rust core vs golden 等価試験
+cd crates && cargo test --workspace --release   # Rust core vs golden 等価試験
 
 # (a) 性能（criterion 旧vs新）
-cd core && cargo bench -p render-core --features bench-ref
+cd crates && cargo bench -p render-core --features bench-ref
 
 # (b) aexlo 比較（win/mac 専用・verify.yml workflow_dispatch）
 cd verify/aexlo/compare && cargo run --release -- aexlo_compare compare --old … --new …
