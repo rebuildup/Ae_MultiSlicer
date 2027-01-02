@@ -1,0 +1,312 @@
+{
+  "collected_at": "2027-01-01T06:09:38.453Z",
+  "environment": {
+    "uname": "Linux 7.0.0-1021-aws x86_64",
+    "cpu": "model name\t: Intel(R) Xeon(R) 6975P-C",
+    "cores": "4",
+    "loadavg_at_collect": "1.20 0.80 0.36 2/291 3750",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "gpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "peak_memory": [
+    {
+      "case": "1080p_heavy_d8",
+      "impl": "rust",
+      "input_bytes": 8294400,
+      "output_bytes": 11684800,
+      "rss_before_render_bytes": 22372352,
+      "rss_after_render_bytes": 22679552,
+      "vm_hwm_bytes": 22679552
+    },
+    {
+      "case": "1080p_heavy_d8",
+      "impl": "ref",
+      "input_bytes": 8294400,
+      "output_bytes": 11684800,
+      "rss_before_render_bytes": 22679552,
+      "rss_after_render_bytes": 22679552,
+      "vm_hwm_bytes": 22679552
+    },
+    {
+      "case": "4k_heavy_d8",
+      "impl": "rust",
+      "input_bytes": 33177600,
+      "output_bytes": 39688000,
+      "rss_before_render_bytes": 75567104,
+      "rss_after_render_bytes": 75567104,
+      "vm_hwm_bytes": 75567104
+    },
+    {
+      "case": "4k_heavy_d8",
+      "impl": "ref",
+      "input_bytes": 33177600,
+      "output_bytes": 39688000,
+      "rss_before_render_bytes": 75567104,
+      "rss_after_render_bytes": 75567104,
+      "vm_hwm_bytes": 75567104
+    },
+    {
+      "case": "4k_heavy_d16",
+      "impl": "rust",
+      "input_bytes": 66355200,
+      "output_bytes": 79376000,
+      "rss_before_render_bytes": 148430848,
+      "rss_after_render_bytes": 148430848,
+      "vm_hwm_bytes": 148430848
+    },
+    {
+      "case": "4k_heavy_d16",
+      "impl": "ref",
+      "input_bytes": 66355200,
+      "output_bytes": 79376000,
+      "rss_before_render_bytes": 148430848,
+      "rss_after_render_bytes": 148430848,
+      "vm_hwm_bytes": 148430848
+    }
+  ],
+  "command": "cd core && cargo bench -p render-core --features bench-ref",
+  "ref_build": "cc crate, -O2 -fwrapv -ffp-contract=off (ref/shim.cpp, verbatim legacy kernel)",
+  "criterion_defaults": "warmup 3s, measurement 5s, sample_size 30 (frame group)",
+  "frame_benchmarks": [
+    {
+      "group": "frame",
+      "bench": "ref/1080p_light_d8",
+      "median_us": 19817.78768818182,
+      "median_ci_us": [
+        19792.878849358975,
+        19827.570253373313
+      ],
+      "p95_us": 19950.6505,
+      "samples": 30,
+      "raw_median_estimate_ns": 19817787.688181818,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_heavy_d16",
+      "median_us": 247055.6095,
+      "median_ci_us": [
+        246984.3225,
+        247203.642
+      ],
+      "p95_us": 247509.09,
+      "samples": 30,
+      "raw_median_estimate_ns": 247055609.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_light_d8",
+      "median_us": 77131.98825,
+      "median_ci_us": [
+        77112.2755,
+        77158.2415
+      ],
+      "p95_us": 77348.5405,
+      "samples": 30,
+      "raw_median_estimate_ns": 77131988.25,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/1080p_heavy_d8",
+      "median_us": 77288.68716666667,
+      "median_ci_us": [
+        77248.364,
+        77401.87416666666
+      ],
+      "p95_us": 78059.605,
+      "samples": 30,
+      "raw_median_estimate_ns": 77288687.16666667,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "ref/4k_heavy_d8",
+      "median_us": 230456.548,
+      "median_ci_us": [
+        230412.3135,
+        230572.643
+      ],
+      "p95_us": 230905.971,
+      "samples": 30,
+      "raw_median_estimate_ns": 230456548,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/1080p_light_d8",
+      "median_us": 15760.067301587302,
+      "median_ci_us": [
+        15743.485394385027,
+        15767.115633846155
+      ],
+      "p95_us": 16039.419555555556,
+      "samples": 30,
+      "raw_median_estimate_ns": 15760067.301587302,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_heavy_d16",
+      "median_us": 225681.8025,
+      "median_ci_us": [
+        225323.0475,
+        225965.0315
+      ],
+      "p95_us": 226386.397,
+      "samples": 30,
+      "raw_median_estimate_ns": 225681802.5,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_light_d8",
+      "median_us": 61539.75716666667,
+      "median_ci_us": [
+        61477.45883333334,
+        61642.06166666667
+      ],
+      "p95_us": 61967.505666666664,
+      "samples": 30,
+      "raw_median_estimate_ns": 61539757.16666667,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/1080p_heavy_d8",
+      "median_us": 70063.79133333334,
+      "median_ci_us": [
+        70032.188,
+        70084.55383333332
+      ],
+      "p95_us": 70483.22066666668,
+      "samples": 30,
+      "raw_median_estimate_ns": 70063791.33333334,
+      "sampling_mode": "Flat"
+    },
+    {
+      "group": "frame",
+      "bench": "rust/4k_heavy_d8",
+      "median_us": 215853.742,
+      "median_ci_us": [
+        215706.392,
+        216163.031
+      ],
+      "p95_us": 217350.977,
+      "samples": 30,
+      "raw_median_estimate_ns": 215853742,
+      "sampling_mode": "Flat"
+    }
+  ],
+  "table_build_benchmarks": [
+    {
+      "group": "table_build",
+      "bench": "500",
+      "median_us": 11.687165394359992,
+      "median_ci_us": [
+        11.68300526565465,
+        11.689269040247678
+      ],
+      "p95_us": 11.738118685121108,
+      "samples": 100,
+      "raw_median_estimate_ns": 11687.165394359992,
+      "sampling_mode": "Linear"
+    },
+    {
+      "group": "table_build",
+      "bench": "2",
+      "median_us": 0.0663289948546791,
+      "median_ci_us": [
+        0.06631793985454917,
+        0.06635205735879916
+      ],
+      "p95_us": 0.06714137326219308,
+      "samples": 100,
+      "raw_median_estimate_ns": 66.3289948546791,
+      "sampling_mode": "Linear"
+    }
+  ],
+  "rust_vs_ref": [
+    {
+      "case": "1080p_light_d8",
+      "ref_median_us": 19817.78768818182,
+      "rust_median_us": 15760.067301587302,
+      "improvement_pct": 20.475143090842106,
+      "ref_ci_us": [
+        19792.878849358975,
+        19827.570253373313
+      ],
+      "rust_ci_us": [
+        15743.485394385027,
+        15767.115633846155
+      ],
+      "ref_p95_us": 19950.6505,
+      "rust_p95_us": 16039.419555555556
+    },
+    {
+      "case": "4k_heavy_d16",
+      "ref_median_us": 247055.6095,
+      "rust_median_us": 225681.8025,
+      "improvement_pct": 8.65141538103793,
+      "ref_ci_us": [
+        246984.3225,
+        247203.642
+      ],
+      "rust_ci_us": [
+        225323.0475,
+        225965.0315
+      ],
+      "ref_p95_us": 247509.09,
+      "rust_p95_us": 226386.397
+    },
+    {
+      "case": "4k_light_d8",
+      "ref_median_us": 77131.98825,
+      "rust_median_us": 61539.75716666667,
+      "improvement_pct": 20.214999557376668,
+      "ref_ci_us": [
+        77112.2755,
+        77158.2415
+      ],
+      "rust_ci_us": [
+        61477.45883333334,
+        61642.06166666667
+      ],
+      "ref_p95_us": 77348.5405,
+      "rust_p95_us": 61967.505666666664
+    },
+    {
+      "case": "1080p_heavy_d8",
+      "ref_median_us": 77288.68716666667,
+      "rust_median_us": 70063.79133333334,
+      "improvement_pct": 9.347934475524777,
+      "ref_ci_us": [
+        77248.364,
+        77401.87416666666
+      ],
+      "rust_ci_us": [
+        70032.188,
+        70084.55383333332
+      ],
+      "ref_p95_us": 78059.605,
+      "rust_p95_us": 70483.22066666668
+    },
+    {
+      "case": "4k_heavy_d8",
+      "ref_median_us": 230456.548,
+      "rust_median_us": 215853.742,
+      "improvement_pct": 6.336468252574889,
+      "ref_ci_us": [
+        230412.3135,
+        230572.643
+      ],
+      "rust_ci_us": [
+        215706.392,
+        216163.031
+      ],
+      "ref_p95_us": 230905.971,
+      "rust_p95_us": 217350.977
+    }
+  ]
+}

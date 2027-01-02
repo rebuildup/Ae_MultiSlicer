@@ -1,0 +1,112 @@
+{
+  "compared_against": "ref harness golden (ref harness 1.0 (g++ -O2 -fwrapv -ffp-contract=off))",
+  "baseline_sha": "c5bf994b6de6f562564037aed00902ef50e51fd7",
+  "tolerance": "exact byte equality at depths 8/16/32 (contract §7; the ref-side iteration variance is 0, so the predefined tolerance is 0)",
+  "cases": [
+    {
+      "case": "d8_default",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d16_default",
+      "depth": 16,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d32_default",
+      "depth": 32,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_seed_alt",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_min_slices",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_many_slices",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_rot90",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_no_shift_partial_width",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d16_small_shift",
+      "depth": 16,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_transparent",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d32_seeded",
+      "depth": 32,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_downscale",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d8_tall_output",
+      "depth": 8,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d16_neg_shift_rot",
+      "depth": 16,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    },
+    {
+      "case": "d16_rot_seed",
+      "depth": 16,
+      "max_abs_err": 0.0,
+      "diff_pixels": 0,
+      "nonfinite": 0
+    }
+  ]
+}

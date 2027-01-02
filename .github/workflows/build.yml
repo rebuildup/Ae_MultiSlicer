@@ -9,10 +9,18 @@ on:
     branches: [ main, master, develop ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   preflight:
     name: Preflight
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
     steps:
@@ -33,12 +41,13 @@ jobs:
   build:
     name: Build ${{ matrix.platform }}
     needs: preflight
+    timeout-minutes: 60
     if: needs.preflight.outputs.should_build == 'true'
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-26
             platform: mac
             sdk_file: AfterEffectsSDK_25.6_61_mac.zip
           - os: windows-latest
@@ -57,7 +66,7 @@ jobs:
         if: matrix.platform == 'mac'
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '15.2'
+          xcode-version: '26.6'
 
       - name: Accept Xcode license (Mac)
         if: matrix.platform == 'mac'
@@ -315,7 +324,7 @@ jobs:
           
           mkdir -p "$SDK_ROOT/Template"
           echo "SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
-          rm -f ../../AE_SDK.zip 2>/dev/null || true
+          rm -f ../../AE_SDK.zip 2>/dev/null || echo "::warning::could not remove AE_SDK.zip"
           set -e
 
       - name: Extract and Setup SDK (Windows)
@@ -540,7 +549,7 @@ jobs:
           if [ $BUILD_EXIT_CODE -ne 0 ]; then
             echo "::error::xcodebuild failed with exit code $BUILD_EXIT_CODE"
             echo "Last 100 lines of build log:"
-            tail -100 "$BUILD_LOG" || true
+            tail -100 "$BUILD_LOG"
             echo "Full build log saved to: $BUILD_LOG"
             exit 1
           fi
@@ -568,7 +577,7 @@ jobs:
 
             echo "=== Verifying Plugin Bundle Structure ==="
             echo "Plugin path: $PLUGIN_PATH"
-            ls -laR "$PLUGIN_PATH" || true
+            ls -laR "$PLUGIN_PATH" || echo "::warning::could not list $PLUGIN_PATH"
             
             BINARY_PATH="$PLUGIN_PATH/Contents/MacOS/MultiSlicer"
             RSRC_PATH="$PLUGIN_PATH/Contents/Resources/MultiSlicer.rsrc"
@@ -590,18 +599,18 @@ jobs:
             
             # Verify binary architectures
             echo "Binary architectures:"
-            file "$BINARY_PATH" || true
-            lipo -info "$BINARY_PATH" || true
+            file "$BINARY_PATH" || echo "::warning::file(1) unavailable for $BINARY_PATH"
+            lipo -info "$BINARY_PATH" || echo "::warning::lipo unavailable for $BINARY_PATH"
             
             # Verify exported symbols
             echo "Verifying exported entry points..."
             echo "All exported symbols:"
-            nm -gU "$BINARY_PATH" | head -20 || true
+            nm -gU "$BINARY_PATH" | head -20 || echo "::warning::nm unavailable for $BINARY_PATH"
             
             nm -gU "$BINARY_PATH" | grep -q " _EffectMain$" || {
               echo "::error::EffectMain not exported"
               echo "Available exports containing 'Effect' or 'Main':"
-              nm -gU "$BINARY_PATH" | grep -iE "(effect|main)" || true
+              nm -gU "$BINARY_PATH" | grep -iE "(effect|main)" || echo "::warning::nm grep unavailable"
               exit 1
             }
             nm -gU "$BINARY_PATH" | grep -q " _PluginDataEntryFunction2$" || {
@@ -623,7 +632,7 @@ jobs:
             else
               echo "::error::PiPL resource does not contain 'EffectMain' entry point"
               echo "PiPL resource content:"
-              strings "$RSRC_PATH" || true
+              strings "$RSRC_PATH" || echo "::warning::strings unavailable for $RSRC_PATH"
               exit 1
             fi
 
@@ -642,9 +651,9 @@ jobs:
           else
             echo "::error::Build artifact not found"
             echo "Build directory contents:"
-            find build -type f -o -type d | head -30 || true
+            find build -type f -o -type d | head -30 || echo "::warning::find unavailable"
             echo "Searching for any .plugin files:"
-            find . -name "*.plugin" -o -name "*.o" | head -20 || true
+            find . -name "*.plugin" -o -name "*.o" | head -20 || echo "::warning::find unavailable"
             exit 1
           fi
           
@@ -791,8 +800,8 @@ jobs:
           
           # Verify identity is available
           echo "Verifying available signing identities..."
-          security find-identity -v -p codesigning "$KEYCHAIN_PATH" || true
-          security find-identity -v -p codesigning || true
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH" || echo "  (no identities in keychain)"
+          security find-identity -v -p codesigning || echo "  (no identities found)"
           
           # Check if our identity is available
           if ! security find-identity -v -p codesigning | grep -q "$MACOS_CODESIGN_IDENTITY"; then
@@ -862,7 +871,7 @@ jobs:
             xcrun stapler staple "$PLUGIN_ARTIFACT_PATH"
             
             echo "Verifying notarization..."
-            xcrun stapler validate "$PLUGIN_ARTIFACT_PATH" || true
+            xcrun stapler validate "$PLUGIN_ARTIFACT_PATH"
             
             echo "✓ Notarization completed successfully"
             

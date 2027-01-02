@@ -33,7 +33,7 @@ typedef unsigned short PixelType;
 
 /* Versioning information */
 #define MAJOR_VERSION 1
-#define MINOR_VERSION 0
+#define MINOR_VERSION 1
 #define BUG_VERSION 0
 #define STAGE_VERSION PF_Stage_DEVELOP
 #define BUILD_VERSION 1
@@ -59,49 +59,18 @@ typedef unsigned short PixelType;
 #define EXPANSION_MARGIN 5
 #define MAX_EXPANSION 25000
 
-// Feather and edge constants
-#define DEFAULT_FEATHER 0.5f
+// Edge/no-op thresholds (host-side early exit + FrameSetup)
 #define FULL_WIDTH_THRESHOLD 1.0f
 #define WIDTH_TOLERANCE 0.0001f
 #define NO_EFFECT_THRESHOLD 0.001f
 
-// Random seed multipliers
-#define DIR_SEED_MULT 17
-#define DIR_SEED_OFFSET 31
-#define FACTOR_SEED_MULT 23
-#define FACTOR_SEED_OFFSET 41
-#define MAX_RANDOM_SHIFT_FACTOR 1.5f
-
-// GetRandomValue algorithm constants (Tiny Mersenne Twister variant)
-#define RANDOM_HASH_MULT1 1099087
-#define RANDOM_HASH_MULT2 2654435761
-#define RANDOM_HASH_MASK 0x7FFFFFFF
-#define RANDOM_SINE_MULT 12.9898f
-#define RANDOM_SINE_ADD 43758.5453f
-#define RANDOM_ROUND_THRESHOLD 0.5f
-
-// Division point calculation constants
-#define DIV_BASE_RANDOM_INDEX1 3779
-#define DIV_BASE_RANDOM_INDEX2 2971
-#define DIV_RANDOM_THRESHOLD_1 0.7f
-#define DIV_RANDOM_THRESHOLD_2 0.3f
-#define DIV_RANDOM_FACTOR_LOW 0.2f
-#define DIV_RANDOM_FACTOR_HIGH 1.0f
-#define DIV_RANDOM_FACTOR_MAX 0.8f
-#define DIV_MIN_SPACING_RATIO 0.05f
-#define DIV_RANGE_CHECK_THRESHOLD 0.001f
-
 // Sampling and coordinate constants
-#define SAMPLE_ROUND_OFFSET 0.5f
-#define BINARY_SEARCH_THRESHOLD 8
-#define COVERAGE_THRESHOLD 0.001f
-#define FEATHER_SOFT_EDGE (2.0f * DEFAULT_FEATHER)
+// The RNG, division-point, segment and sampling constants now live in the
+// Rust render core (crates/render-core/src/lib.rs); the verbatim legacy
+// values are preserved in ref/ae_stub/kernel_defs.inc for the reference
+// harness. FIXED_POINT_SCALE stays here: the host does the anchor
+// fixed-point conversion (docs/render-core-contract.md S6.1).
 #define FIXED_POINT_SCALE 65536.0f
-
-// Search algorithm constants
-#define SEARCH_HASH_BASE1 12345
-#define SEARCH_LENGTH_MARGIN 0.1f
-#define SEARCH_SLICE_VARIETY 2.0f
 
 enum {
   MULTISLICER_INPUT = 0,
@@ -123,36 +92,10 @@ enum {
   SEED_DISK_ID
 };
 
-// Slice metadata describing each horizontal band in slice space
-typedef struct {
-  float sliceStart;
-  float sliceEnd;
-  float visibleStart;
-  float visibleEnd;
-  float shiftDirection;
-  float shiftRandomFactor;
-} SliceSegment;
-
-// Context shared across iterate callbacks
-typedef struct {
-  void *srcData;
-  A_long rowbytes;
-  A_long width;
-  A_long height;
-  float centerX;
-  float centerY;
-  float angleCos;
-  float angleSin;
-  float shiftDirX;
-  float shiftDirY;
-  float shiftAmount;
-  A_long numSlices;
-  const SliceSegment *segments;
-  float pixelSpan;
-  // Origin offset for coordinate transformation (buffer coords -> layer coords)
-  float output_origin_x;
-  float output_origin_y;
-} SliceContext;
+// The slice segment/context types moved to the Rust render core together
+// with the pixel kernel (docs/render-core-contract.md). The host talks
+// to the core through AcParams/AcBuffer (crates/render-ffi/
+// ac_abi.h).
 
 extern "C" {
 DllExport PF_Err EffectMain(PF_Cmd cmd, PF_InData *in_data,

@@ -1,0 +1,11 @@
+{
+  "rules": {},
+  "overrides": [
+    {
+      "files": ["verify/ae-a8n/**"],
+      "rules": {
+        "no-var": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "pipl": {
+    "name": "MultiSlicer",
+    "category": "361do_plugins",
+    "match_name": "361do MultiSlicer",
+    "entry_point": "EffectMain",
+    "support_url": "https://github.com/rebuildup/Ae_MultiSlicer",
+    "ae_effect_version": 557057,
+    "global_out_flags": "0x06000602",
+    "global_out_flags_2": "0x08000000",
+    "code_win64_x86": "EffectMain",
+    "code_mac_intel64": "EffectMain",
+    "code_mac_arm64": "EffectMain"
+  },
+  "registration": {
+    "name_arg": "MultiSlicer",
+    "match_name_arg": "361do MultiSlicer",
+    "category_arg": "361do_plugins",
+    "entry_point_arg": "EffectMain"
+  },
+  "version": {
+    "major": 1,
+    "minor": 1,
+    "bug": 0,
+    "stage": "PF_Stage_DEVELOP",
+    "build": 1
+  },
+  "params": [
+    {
+      "index": 1,
+      "enum": "MULTISLICER_SHIFT",
+      "display": "Shift",
+      "kind": "PF_ADD_FLOAT_SLIDERX",
+      "valid_min": -10000,
+      "valid_max": 10000,
+      "slider_min": -500,
+      "slider_max": 500,
+      "default": 0,
+      "disk_id": 1
+    },
+    {
+      "index": 2,
+      "enum": "MULTISLICER_WIDTH",
+      "display": "Width",
+      "kind": "PF_ADD_FLOAT_SLIDERX",
+      "valid_min": 0,
+      "valid_max": 100,
+      "slider_min": 0,
+      "slider_max": 100,
+      "default": 100,
+      "disk_id": 2
+    },
+    {
+      "index": 3,
+      "enum": "MULTISLICER_SLICES",
+      "display": "Number of Slices",
+      "kind": "PF_ADD_SLIDER",
+      "valid_min": 1,
+      "valid_max": 1000,
+      "slider_min": 1,
+      "slider_max": 50,
+      "default": 10,
+      "disk_id": 3
+    },
+    {
+      "index": 4,
+      "enum": "MULTISLICER_ANCHOR_POINT",
+      "display": "Anchor Point",
+      "kind": "PF_ADD_POINT",
+      "default_x": 50,
+      "default_y": 50,
+      "restrict_bounds": false,
+      "disk_id": 4
+    },
+    {
+      "index": 5,
+      "enum": "MULTISLICER_ANGLE",
+      "display": "Angle",
+      "kind": "PF_ADD_ANGLE",
+      "default": 0,
+      "disk_id": 5
+    },
+    {
+      "index": 6,
+      "enum": "MULTISLICER_SEED",
+      "display": "Seed",
+      "kind": "PF_ADD_SLIDER",
+      "valid_min": 0,
+      "valid_max": 10000,
+      "slider_min": 0,
+      "slider_max": 500,
+      "default": 0,
+      "disk_id": 6
+    }
+  ],
+  "num_params": 7,
+  "depths": {
+    "host_supported": [8, 16],
+    "ffi_supported": [8, 16, 32],
+    "note": "PF_OutFlag_DEEP_COLOR_AWARE without PF_OutFlag2_FLOAT_COLOR_AWARE"
+  },
+  "kernel_constants": {
+    "random_hash_mult1": 1099087,
+    "random_hash_mult2": 2654435761,
+    "random_hash_mask": 2147483647,
+    "random_sine_mult": 12.9898,
+    "random_sine_add": 43758.5453,
+    "default_feather": 0.5,
+    "binary_search_threshold": 8,
+    "coverage_threshold": 0.001,
+    "pf_rad_per_degree": 0.01745329251994329576,
+    "pf_max_chan16": 32768
+  }
+}

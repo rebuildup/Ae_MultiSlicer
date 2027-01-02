@@ -1,0 +1,147 @@
+name: core
+
+# SDK-free Rust core verification (SUPERVISION.md §4).
+# NOTE: the `crates/` workspace is added by a later PR (Issue #6). Until it
+# exists, the working-directory check makes every step a no-op success so
+# this workflow can land first and stay green. Once crates/ lands, remove the
+# guard and let the steps run unconditionally.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Full history: the verbatim extract check reads the baseline blob
+      # (c5bf994) with `git show`, which needs the commit present.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check core workspace presence
+        id: core
+        run: |
+          if [ -f crates/Cargo.toml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "crates/ workspace not present yet (added by the Issue #6 PR); steps below are skipped."
+          fi
+
+      - name: cargo fmt --check
+        if: steps.core.outputs.present == 'true'
+        working-directory: crates
+        run: cargo fmt --check
+
+      - name: cargo clippy
+        if: steps.core.outputs.present == 'true'
+        working-directory: crates
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: cargo test (debug)
+        if: steps.core.outputs.present == 'true'
+        working-directory: crates
+        run: cargo test --workspace
+
+      - name: cargo test (release, golden regen consistency)
+        if: steps.core.outputs.present == 'true'
+        working-directory: crates
+        run: cargo test --workspace --release
+
+      # Cross-target check (supervision ruling 2027-01-01, mirrored from
+      # Ae_Stretch 071366b): no x86-only code may leak into the mac-arm64
+      # product target. Compile-only (SDK-free); catches E0433-style cfg
+      # leaks across the workspace.
+      - name: cargo check (aarch64 cross-target)
+        if: steps.core.outputs.present == 'true'
+        run: |
+          rustup target add aarch64-unknown-linux-gnu
+          cargo check --workspace --target aarch64-unknown-linux-gnu
+        working-directory: crates
+
+      # Issue #6 additions: the committed golden dumps must reproduce
+      # bit-for-bit from the verbatim legacy extract (ref harness, -O2), and
+      # the extracts must match the baseline commit.
+      - name: Verbatim kernel extract check
+        if: steps.core.outputs.present == 'true'
+        run: ref/extract_kernel.sh
+
+      - name: Golden reproducibility (ref harness regen + byte compare)
+        if: steps.core.outputs.present == 'true'
+        run: make -C ref check
+
+      # aexlo comparison driver compile check (cross-product ruling: aexlo
+      # =0.4.0 supports cargo check on Linux; execution stays win/mac only).
+      - name: aexlo driver cargo check (--locked)
+        if: steps.core.outputs.present == 'true'
+        run: cargo check --locked --manifest-path verify/aexlo/compare/Cargo.toml
+
+  # Heavy benches run above as the dispatch-gated `bench` job; the aexlo
+  # old-vs-new binary comparison runs via workflow_dispatch in verify.yml
+  # (ADR-0003). Neither runs on every push.
+
+  bench:
+    timeout-minutes: 30
+    # SDK-free old-vs-new kernel benchmark on a quiet, dedicated runner:
+    # the FINAL measurement condition for the ADR-0005 improvement proof
+    # (cross-product ruling: the dev machine is multi-tenant and noisy).
+    # Records median/p95, trials, environment, and peak memory
+    # (examples/peak_memory.rs) into verify/bench/results-*.json and
+    # commits the result back to the dispatching branch.
+    # Trigger: gh workflow run core.yml --ref <branch>
+    # Heavy benches run on workflow_dispatch ONLY (SUPERVISION §4 /
+    # ADR-0003); push/PR runs skip this job.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Run criterion benches (rust core vs legacy ref, -O2)
+        run: cargo bench -p render-core --features bench-ref
+        working-directory: crates
+
+      - name: Measure peak memory (heavy cases)
+        run: |
+          mkdir -p ../.tmp
+          cargo run -p render-core --release -q --features bench-ref \
+            --example peak_memory > ../.tmp/peak-memory.json
+        working-directory: crates
+
+      - name: Collect results
+        run: bun scripts/collect-bench.mjs
+
+      # Ruling: no bot pushes to the branch. The agent reads the artifact
+      # and commits the results (same procedure as the other products).
+      - name: Upload bench results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: verify/bench/*.json
